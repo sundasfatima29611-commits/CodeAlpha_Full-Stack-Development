@@ -23,21 +23,27 @@ app.use(helmet());
 app.use(compression());
 
 // CLIENT_ORIGIN supports a comma-separated list (e.g. a Netlify prod domain +
-// its deploy-preview domain). Falls back to allowing any origin in dev.
+// its deploy-preview domain).
 const allowedOrigins = (process.env.CLIENT_ORIGIN || '')
   .split(',')
   .map((o) => o.trim())
   .filter(Boolean);
 
+// Local dev frontends land on all kinds of ports depending on how they're
+// served (python http.server, VS Code Live Server/Live Preview, etc.) — in
+// development, accept any localhost/127.0.0.1 origin rather than requiring
+// CLIENT_ORIGIN to exactly match whatever port happens to be running right
+// now. Production still enforces the explicit CLIENT_ORIGIN allowlist below.
+const isLocalOrigin = (origin) => /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
+
 app.use(
   cors({
-    origin:
-      allowedOrigins.length === 0
-        ? '*'
-        : (origin, callback) => {
-            if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
-            callback(new Error(`Origin ${origin} not allowed by CORS`));
-          },
+    origin: (origin, callback) => {
+      if (!origin) return callback(null, true); // curl/Postman/no Origin header
+      if (process.env.NODE_ENV !== 'production' && isLocalOrigin(origin)) return callback(null, true);
+      if (allowedOrigins.length === 0 || allowedOrigins.includes(origin)) return callback(null, true);
+      callback(new Error(`Origin ${origin} not allowed by CORS`));
+    },
   })
 );
 

@@ -1,0 +1,13 @@
+# OS
+.DS_Store
+
+# Backend
+backend/node_modules/
+backend/.env
+backend/.mongodb/
+backend/.mongodb-data/
+backend/uploads/products/*
+!backend/uploads/products/.gitkeep
+
+# Frontend
+frontend/.DS_Store

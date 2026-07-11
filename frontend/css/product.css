@@ -1,0 +1,114 @@
+/* ==========================================================================
+   Trendora — Product Detail Page (product.html)
+   Relies on css/style.css for global tokens, navbar, .btn
+   ========================================================================== */
+
+.product-detail {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 130px 1.5rem 4rem;
+}
+
+.product-breadcrumb {
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  margin-bottom: 1.5rem;
+}
+
+.product-breadcrumb a {
+  color: var(--color-text-muted);
+  transition: color var(--transition);
+}
+
+.product-breadcrumb a:hover {
+  color: var(--color-accent);
+}
+
+.product-detail-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3rem;
+  align-items: start;
+}
+
+.product-detail-image {
+  border-radius: var(--radius);
+  overflow: hidden;
+  aspect-ratio: 3 / 4;
+  background: var(--color-bg-soft);
+}
+
+.product-detail-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.product-detail-info h1 {
+  font-family: var(--font-serif);
+  font-size: clamp(1.8rem, 3vw, 2.4rem);
+  margin-bottom: 0.75rem;
+}
+
+.product-detail-price {
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: var(--color-accent);
+  margin-bottom: 0.5rem;
+}
+
+.product-detail-category {
+  color: var(--color-text-muted);
+  margin-bottom: 2rem;
+}
+
+.product-detail-description-heading {
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  margin-bottom: 0.75rem;
+}
+
+.product-detail-description {
+  color: var(--color-text-muted);
+  line-height: 1.7;
+  margin-bottom: 2rem;
+  max-width: 42ch;
+}
+
+.product-detail-cart-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.product-detail-cart-message {
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+  margin-bottom: 1.5rem;
+  min-height: 1.2em;
+}
+
+.product-detail-cart-message.is-error {
+  color: #c0392b;
+}
+
+.product-not-found {
+  text-align: center;
+  padding: 4rem 0;
+  color: var(--color-text-muted);
+}
+
+.product-not-found .btn {
+  margin-top: 1.5rem;
+}
+
+@media (max-width: 700px) {
+  .product-detail-layout {
+    grid-template-columns: 1fr;
+  }
+}

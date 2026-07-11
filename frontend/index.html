@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trendora | Fashion That Fits Your Vibe</title>
+  <script>
+    // Apply a previously-chosen hero theme before first paint, so returning
+    // visitors don't see a flash of the default gold before js/app.js runs.
+    (function () {
+      try {
+        var saved = localStorage.getItem('trendora-theme');
+        if (saved) document.documentElement.style.setProperty('--hero-accent', saved);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- Navbar: transparent, merged visually into the hero -->
+  <header class="navbar navbar--on-hero">
+    <div class="navbar-container">
+      <a href="index.html" class="logo">Trendora</a>
+
+      <nav class="nav-links" id="navLinks">
+        <a href="index.html" class="active">Home</a>
+        <a href="products.html">Shop</a>
+        <a href="orders.html">Orders</a>
+        <a href="cart.html">Cart</a>
+        <a href="login.html" id="authNavLink">Login</a>
+      </nav>
+
+      <div class="navbar-icons">
+        <a href="cart.html" class="icon-link" aria-label="Cart">
+          🛍️ <span class="cart-count" id="cartCount">0</span>
+        </a>
+        <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section: full-bleed color-swatch hero -->
+  <section class="hero" id="hero">
+    <div class="hero-blob"></div>
+    <div class="hero-hill"></div>
+
+    <div class="hero-text">
+      <h1 class="hero-title">NEW<br />ARRIVALS</h1>
+      <p class="hero-subtitle">
+        Fresh cuts and curated fits for every mood, every season, every you.
+      </p>
+
+      <div class="hero-swatches" id="heroSwatches">
+        <button class="swatch active" style="--swatch-color:#e8c15f" data-color="#e8c15f" aria-label="Gold theme"></button>
+        <button class="swatch" style="--swatch-color:#7fa8d9" data-color="#7fa8d9" aria-label="Blue theme"></button>
+        <button class="swatch" style="--swatch-color:#8fbf6f" data-color="#8fbf6f" aria-label="Green theme"></button>
+        <button class="swatch" style="--swatch-color:#e888a3" data-color="#e888a3" aria-label="Pink theme"></button>
+      </div>
+
+      <a href="products.html" class="btn btn-primary hero-cta">Shop Now</a>
+    </div>
+
+    <!-- Photo stack: one circle per swatch color. Clicking a swatch brings its match to the front. -->
+    <div class="hero-visual" id="heroVisual">
+      <div class="hero-photo" data-color="#e8c15f" style="background-image: url('images/banners/hero-model-gold.png');"></div>
+      <div class="hero-photo" data-color="#7fa8d9" style="background-image: url('images/banners/hero-model-blue.png');"></div>
+      <div class="hero-photo" data-color="#8fbf6f" style="background-image: url('images/banners/hero-model-green.png');"></div>
+      <div class="hero-photo" data-color="#e888a3" style="background-image: url('images/banners/hero-model-pink.png');"></div>
+    </div>
+  </section>
+
+  <!-- Featured Categories -->
+  <section class="categories">
+    <h2 class="section-title">Shop by Category</h2>
+    <div class="category-grid" id="categoryGrid">
+      <a href="products.html?category=women" class="category-card">
+        <img src="images/products/Co%20ord%20girls.jpg" alt="Women's clothing" />
+        <span>Women</span>
+      </a>
+      <a href="products.html?category=men" class="category-card">
+        <img src="images/products/CO%20ORDS%20MAN.jpg" alt="Men's clothing" />
+        <span>Men</span>
+      </a>
+      <a href="products.html?category=accessories" class="category-card">
+        <img src="images/products/cap%20product.%201.png" alt="Accessories" />
+        <span>Accessories</span>
+      </a>
+      <a href="products.html?category=footwear" class="category-card">
+        <img src="images/products/footw7.jpeg" alt="Footwear" />
+        <span>Footwear</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- Featured Products -->
+  <section class="featured-products">
+    <h2 class="section-title">Trending Now</h2>
+    <div class="product-grid" id="featuredProductGrid">
+      <!-- Product cards injected by js/app.js -->
+      <p class="loading-text">Loading products...</p>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-container">
+      <div class="footer-brand">
+        <h3>Trendora</h3>
+        <p>Fashion that fits your vibe.</p>
+      </div>
+      <div class="footer-links">
+        <h4>Shop</h4>
+        <a href="products.html">All Products</a>
+        <a href="cart.html">Cart</a>
+        <a href="checkout.html">Checkout</a>
+      </div>
+      <div class="footer-links">
+        <h4>Account</h4>
+        <a href="login.html">Login</a>
+        <a href="register.html">Register</a>
+        <a href="profile.html">Profile</a>
+        <a href="orders.html">My Orders</a>
+      </div>
+    </div>
+    <p class="footer-copy">&copy; 2026 Trendora. All rights reserved.</p>
+  </footer>
+
+  <script src="js/apiClient.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

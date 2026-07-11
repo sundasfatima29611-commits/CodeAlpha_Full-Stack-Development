@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shop All | Trendora</title>
+  <script>
+    // Apply a previously-chosen hero theme before first paint, so returning
+    // visitors don't see a flash of the default gold before js/app.js runs.
+    (function () {
+      try {
+        var saved = localStorage.getItem('trendora-theme');
+        if (saved) document.documentElement.style.setProperty('--hero-accent', saved);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/products.css" />
+</head>
+<body>
+
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="navbar-container">
+      <a href="index.html" class="logo">Trendora</a>
+
+      <nav class="nav-links" id="navLinks">
+        <a href="index.html">Home</a>
+        <a href="products.html" class="active">Shop</a>
+        <a href="orders.html">Orders</a>
+        <a href="cart.html">Cart</a>
+        <a href="login.html" id="authNavLink">Login</a>
+      </nav>
+
+      <div class="navbar-icons">
+        <a href="cart.html" class="icon-link" aria-label="Cart">
+          🛍️ <span class="cart-count" id="cartCount">0</span>
+        </a>
+        <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Page Header -->
+  <section class="products-header">
+    <h1 class="products-title">Shop All</h1>
+    <div class="filter-chips" id="filterChips">
+      <button type="button" class="chip active" data-category="all">All</button>
+      <button type="button" class="chip" data-category="women">Women</button>
+      <button type="button" class="chip" data-category="men">Men</button>
+      <button type="button" class="chip" data-category="accessories">Accessories</button>
+      <button type="button" class="chip" data-category="footwear">Footwear</button>
+    </div>
+  </section>
+
+  <!-- Product Grid -->
+  <section class="products-catalog">
+    <p class="products-count" id="productsCount"></p>
+    <div class="product-grid" id="productGrid">
+      <p class="loading-text">Loading products...</p>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-container">
+      <div class="footer-brand">
+        <h3>Trendora</h3>
+        <p>Fashion that fits your vibe.</p>
+      </div>
+      <div class="footer-links">
+        <h4>Shop</h4>
+        <a href="products.html">All Products</a>
+        <a href="cart.html">Cart</a>
+        <a href="checkout.html">Checkout</a>
+      </div>
+      <div class="footer-links">
+        <h4>Account</h4>
+        <a href="login.html">Login</a>
+        <a href="register.html">Register</a>
+        <a href="profile.html">Profile</a>
+        <a href="orders.html">My Orders</a>
+      </div>
+    </div>
+    <p class="footer-copy">&copy; 2026 Trendora. All rights reserved.</p>
+  </footer>
+
+  <script src="js/apiClient.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/products.js"></script>
+</body>
+</html>

@@ -1,0 +1,783 @@
+/* ==========================================================================
+   Trendora — Global Styles + Landing Page (Navbar, Hero, Categories, Footer)
+   ========================================================================== */
+
+:root {
+  --hero-accent: #e8c15f;
+  --color-primary: #1a1a1a;
+  --color-accent: var(--hero-accent);
+  --color-bg: #ffffff;
+  --color-bg-soft: #faf6f3;
+  --color-text: #2b2622;
+  --color-text-muted: #8a8078;
+  --color-border: #ece5df;
+  --font-main: 'Poppins', system-ui, -apple-system, sans-serif;
+  --font-serif: 'Playfair Display', Georgia, serif;
+  --max-width: 1200px;
+  --radius: 10px;
+  --transition: 0.3s ease;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* Whenever --hero-accent changes (e.g. via the hero swatches), every
+   element using --color-accent below transitions along with it. */
+body {
+  font-family: var(--font-main);
+  color: var(--color-text);
+  background: var(--color-bg);
+  line-height: 1.6;
+  transition: background-color 0.5s ease;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+.section-title {
+  text-align: center;
+  font-size: 1.8rem;
+  margin: 2.5rem 0 1.5rem;
+  letter-spacing: 0.5px;
+}
+
+.section-title::after {
+  content: '';
+  display: block;
+  width: 48px;
+  height: 3px;
+  margin: 0.75rem auto 0;
+  background: var(--color-accent);
+  border-radius: 2px;
+  transition: background-color 0.5s ease;
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-block;
+  padding: 0.85rem 2rem;
+  border-radius: var(--radius);
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: transform var(--transition), background var(--transition);
+  border: 2px solid transparent;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+}
+
+.btn-primary {
+  background: var(--color-accent);
+  color: #fff;
+}
+
+.btn-outline {
+  background: transparent;
+  color: var(--color-text);
+  border-color: var(--color-text);
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ---------- Forms (login, register, checkout, profile) ---------- */
+.form {
+  max-width: 420px;
+}
+
+.form-group {
+  margin-bottom: 1.25rem;
+}
+
+.form-label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+  color: var(--color-text-muted);
+}
+
+.form-input,
+.form-textarea {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius);
+  border: 2px solid var(--color-border);
+  font-family: var(--font-main);
+  font-size: 0.95rem;
+  color: var(--color-text);
+  background: var(--color-bg-soft);
+  transition: border-color var(--transition);
+}
+
+.form-input:focus,
+.form-textarea:focus {
+  outline: none;
+  border-color: var(--color-accent);
+}
+
+.form-textarea {
+  resize: vertical;
+  min-height: 80px;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.form-message {
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+  margin-top: -0.5rem;
+  margin-bottom: 1.25rem;
+  min-height: 1.2em;
+}
+
+.form-message.is-error {
+  color: #c0392b;
+}
+
+.form-message.is-success {
+  color: #2e7d32;
+}
+
+.form-footer-link {
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+  margin-top: 1.5rem;
+}
+
+.form-footer-link a {
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+/* ---------- Quantity stepper (product detail, cart) ---------- */
+.qty-stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.qty-btn {
+  width: 38px;
+  height: 42px;
+  background: var(--color-bg-soft);
+  border: none;
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition: background-color var(--transition);
+}
+
+.qty-btn:hover {
+  background: var(--color-border);
+}
+
+.qty-stepper input {
+  width: 44px;
+  height: 42px;
+  border: none;
+  border-left: 2px solid var(--color-border);
+  border-right: 2px solid var(--color-border);
+  text-align: center;
+  font-family: var(--font-main);
+  font-size: 0.95rem;
+  -moz-appearance: textfield;
+}
+
+.qty-stepper input::-webkit-outer-spin-button,
+.qty-stepper input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* ---------- Navbar ---------- */
+.navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 100;
+  background: rgba(255, 255, 255, 0.95);
+  border-bottom: 1px solid var(--color-border);
+  backdrop-filter: blur(6px);
+  transition: transform 0.45s ease, background-color 0.4s ease, border-color 0.4s ease;
+}
+
+/* Hides on scroll-down, reveals on scroll-up (js/app.js toggles this) */
+.navbar.nav-hidden {
+  transform: translateY(-110%);
+}
+
+.navbar-container {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.5rem;
+  transition: background-color 0.4s ease, border-radius 0.4s ease, box-shadow 0.4s ease, margin 0.4s ease, max-width 0.4s ease, padding 0.4s ease;
+}
+
+/* Past the hero (or scrolled on a non-hero page): floating glass pill */
+.navbar.scrolled {
+  background: transparent;
+  border-bottom-color: transparent;
+  backdrop-filter: none;
+}
+
+.navbar.scrolled .navbar-container {
+  margin: 0.65rem auto 0;
+  max-width: calc(var(--max-width) - 3rem);
+  padding: 0.7rem 1.75rem;
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-radius: 999px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+}
+
+/* The glass pill's background is always light, so text must stay dark even
+   if navbar--on-hero (white text) is still active underneath it. */
+.navbar.scrolled.navbar--on-hero .logo,
+.navbar.scrolled.navbar--on-hero .nav-links a,
+.navbar.scrolled.navbar--on-hero .menu-toggle {
+  color: var(--color-text-muted);
+}
+
+.navbar.scrolled.navbar--on-hero .nav-links a.active,
+.navbar.scrolled.navbar--on-hero .nav-links a:hover {
+  color: var(--color-primary);
+}
+
+.logo {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.nav-links {
+  display: flex;
+  gap: 2rem;
+}
+
+.nav-links a {
+  position: relative;
+  display: inline-block;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  transition: color var(--transition), transform var(--transition);
+}
+
+.nav-links a::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 2px;
+  background: currentColor;
+  border-radius: 2px;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s ease;
+}
+
+.nav-links a.active,
+.nav-links a:hover {
+  color: var(--color-primary);
+  transform: translateY(-1px);
+}
+
+.nav-links a.active::after,
+.nav-links a:hover::after {
+  transform: scaleX(1);
+}
+
+.navbar-icons {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.icon-link {
+  position: relative;
+  font-size: 1.2rem;
+}
+
+.cart-count {
+  position: absolute;
+  top: -8px;
+  right: -12px;
+  background: var(--color-accent);
+  color: #fff;
+  font-size: 0.7rem;
+  border-radius: 50%;
+  padding: 2px 6px;
+  transition: background-color 0.5s ease;
+}
+
+.menu-toggle {
+  display: none;
+  background: none;
+  border: none;
+  font-size: 1.4rem;
+  cursor: pointer;
+}
+
+/* Transparent variant: merges the navbar visually into a hero section below it */
+.navbar--on-hero {
+  background: transparent;
+  border-bottom: none;
+  backdrop-filter: none;
+}
+
+.navbar--on-hero .logo {
+  color: #fff;
+}
+
+.navbar--on-hero .nav-links a {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.navbar--on-hero .nav-links a.active,
+.navbar--on-hero .nav-links a:hover {
+  color: #fff;
+}
+
+.navbar--on-hero .menu-toggle {
+  color: #fff;
+}
+
+/* ---------- Hero Section: full-bleed color-swatch hero ---------- */
+.hero {
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  padding: 88px 5% 3rem;
+  background: color-mix(in srgb, var(--hero-accent) 88%, white 12%);
+  transition: background-color 0.6s ease;
+}
+
+.hero-blob {
+  position: absolute;
+  top: -15%;
+  left: -20%;
+  width: 95%;
+  height: 150%;
+  background: color-mix(in srgb, var(--hero-accent) 70%, black 12%);
+  border-radius: 38% 62% 63% 37% / 41% 44% 56% 59%;
+  transition: background-color 0.6s ease;
+  animation: blobMorph 10s ease-in-out infinite;
+  z-index: 1;
+}
+
+.hero-hill {
+  position: absolute;
+  bottom: -12%;
+  right: -6%;
+  width: 380px;
+  height: 380px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--hero-accent) 25%, white 75%);
+  transition: background-color 0.6s ease;
+  z-index: 1;
+}
+
+@keyframes blobMorph {
+  0%, 100% { border-radius: 38% 62% 63% 37% / 41% 44% 56% 59%; }
+  50% { border-radius: 55% 45% 40% 60% / 55% 40% 60% 45%; }
+}
+
+.hero-text {
+  position: relative;
+  z-index: 2;
+  max-width: 460px;
+  animation: heroFadeUp 1s ease both;
+}
+
+.hero-title {
+  font-family: var(--font-serif);
+  font-size: clamp(2.4rem, 5vw, 3.6rem);
+  font-weight: 600;
+  line-height: 1.1;
+  color: #fff;
+  margin-bottom: 1rem;
+}
+
+.hero-subtitle {
+  font-weight: 300;
+  font-size: 1rem;
+  color: rgba(255, 255, 255, 0.9);
+  max-width: 320px;
+  margin-bottom: 1.75rem;
+}
+
+.hero-swatches {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 2rem;
+}
+
+.swatch {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--swatch-color);
+  border: 2px solid rgba(255, 255, 255, 0.8);
+  cursor: pointer;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.swatch:hover {
+  transform: scale(1.15);
+}
+
+.swatch:focus-visible,
+.swatch.active {
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.9);
+}
+
+.hero-cta {
+  background: #fff;
+  color: var(--color-text);
+}
+
+/* Photo stack: 4 circles, one per swatch color. JS reorders them via stack-0..stack-3 */
+.hero-visual {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  right: 6%;
+  width: 460px;
+  height: 460px;
+  transform: translateY(-50%);
+}
+
+.hero-photo {
+  position: absolute;
+  border-radius: 50%;
+  background-color: color-mix(in srgb, var(--hero-accent) 35%, white 65%);
+  background-size: cover;
+  background-position: center;
+  border: 6px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+  transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Front of the stack: big, top-right, fills the enlarged hero-blob */
+.hero-photo.stack-0 {
+  width: 460px;
+  height: 460px;
+  top: 0;
+  right: 0;
+  z-index: 4;
+  opacity: 1;
+}
+
+/* Behind it, cascading smaller toward the bottom-left */
+.hero-photo.stack-1 {
+  width: 220px;
+  height: 220px;
+  bottom: 10px;
+  left: 0;
+  z-index: 3;
+  opacity: 0.95;
+}
+
+.hero-photo.stack-2 {
+  width: 150px;
+  height: 150px;
+  bottom: -20px;
+  left: 130px;
+  z-index: 2;
+  opacity: 0.85;
+}
+
+.hero-photo.stack-3 {
+  width: 110px;
+  height: 110px;
+  bottom: -45px;
+  left: 230px;
+  z-index: 1;
+  opacity: 0.7;
+}
+
+/* Blue swatch photo: bias crop toward the top so the model's forehead isn't clipped by the circle */
+.hero-photo[data-color="#7fa8d9"] {
+  background-position: center 15%;
+}
+
+@keyframes heroFadeUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 900px) {
+  .hero {
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    padding-top: 110px;
+    gap: 2.5rem;
+  }
+
+  .hero-text {
+    max-width: 100%;
+  }
+
+  .hero-swatches {
+    justify-content: center;
+  }
+
+  .hero-visual {
+    position: relative;
+    top: auto;
+    right: auto;
+    transform: none;
+    width: 260px;
+    height: 260px;
+    margin: 0 auto;
+  }
+
+  .hero-photo.stack-0 { width: 260px; height: 260px; top: 0; right: 0; }
+  .hero-photo.stack-1 { width: 130px; height: 130px; bottom: 0; left: 0; }
+  .hero-photo.stack-2 { width: 90px; height: 90px; bottom: -10px; left: 80px; }
+  .hero-photo.stack-3 { width: 70px; height: 70px; bottom: -20px; left: 140px; }
+}
+
+/* ---------- Categories ---------- */
+.categories {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 2rem 1.5rem 3rem;
+}
+
+.category-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1.5rem;
+}
+
+.category-card {
+  position: relative;
+  border-radius: var(--radius);
+  overflow: hidden;
+  aspect-ratio: 3 / 4;
+  background: var(--color-bg-soft);
+  border: 2px solid transparent;
+  transition: border-color 0.4s ease;
+}
+
+.category-card:hover {
+  border-color: var(--color-accent);
+}
+
+.category-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--transition);
+}
+
+.category-card:hover img {
+  transform: scale(1.06);
+}
+
+.category-card span {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 1rem;
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0.55), transparent);
+  color: #fff;
+  font-weight: 600;
+  font-size: 1.1rem;
+}
+
+/* ---------- Featured Products ---------- */
+.featured-products {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 1rem 1.5rem 4rem;
+}
+
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.5rem;
+}
+
+.loading-text {
+  text-align: center;
+  color: var(--color-text-muted);
+  grid-column: 1 / -1;
+  padding: 2rem 0;
+}
+
+/* ---------- Product Card (shared by homepage + products.html) ---------- */
+.product-card {
+  display: block;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--color-bg-soft);
+  border: 2px solid transparent;
+  box-shadow: 0 0 0 rgba(0, 0, 0, 0);
+  transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), border-color var(--transition), box-shadow var(--transition);
+}
+
+.product-card:hover {
+  border-color: var(--color-accent);
+  transform: translateY(-6px);
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.12);
+}
+
+.product-card-image {
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  background: var(--color-border);
+}
+
+.product-card-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--transition);
+}
+
+.product-card:hover .product-card-image img {
+  transform: scale(1.06);
+}
+
+.product-card-info {
+  padding: 0.9rem 1rem 1.1rem;
+}
+
+.product-card-name {
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--color-text);
+  margin-bottom: 0.3rem;
+}
+
+.product-card-price {
+  font-weight: 600;
+  color: var(--color-accent);
+  transition: color 0.5s ease;
+}
+
+/* Scroll-reveal: cards/category tiles start hidden, IntersectionObserver adds .in-view.
+   Uses an animation (not a transition) on opacity/transform so it doesn't fight with
+   the hover-lift transform above once the reveal has finished. */
+.product-card,
+.category-card {
+  opacity: 0;
+}
+
+.product-card.in-view,
+.category-card.in-view {
+  animation: cardFadeUp 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation-delay: calc(var(--i, 0) * 60ms);
+}
+
+@keyframes cardFadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- Footer ---------- */
+.footer {
+  background: var(--color-primary);
+  color: #f0f0f0;
+  border-top: 4px solid var(--color-accent);
+  transition: border-color 0.5s ease;
+  padding: 3rem 1.5rem 1.5rem;
+}
+
+.footer-container {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2.5rem;
+  justify-content: space-between;
+}
+
+.footer-brand h3 {
+  font-size: 1.4rem;
+  margin-bottom: 0.5rem;
+}
+
+.footer-brand p {
+  color: #b5b5b5;
+  max-width: 260px;
+}
+
+.footer-links h4 {
+  margin-bottom: 0.8rem;
+  font-size: 1rem;
+}
+
+.footer-links a {
+  display: block;
+  color: #b5b5b5;
+  margin-bottom: 0.5rem;
+  transition: color var(--transition);
+}
+
+.footer-links a:hover {
+  color: #fff;
+}
+
+.footer-copy {
+  text-align: center;
+  color: #7d7d7d;
+  font-size: 0.85rem;
+  margin-top: 2.5rem;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 768px) {
+  .nav-links {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: #fff;
+    flex-direction: column;
+    padding: 1rem 1.5rem;
+    display: none;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .nav-links.open {
+    display: flex;
+  }
+
+  .menu-toggle {
+    display: block;
+  }
+}

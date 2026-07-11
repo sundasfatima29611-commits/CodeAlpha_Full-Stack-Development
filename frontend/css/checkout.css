@@ -1,0 +1,127 @@
+/* ==========================================================================
+   Trendora — Checkout Page (checkout.html)
+   Relies on css/style.css for global tokens, navbar, .btn, .form-*
+   ========================================================================== */
+
+.checkout-page {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 130px 1.5rem 4rem;
+}
+
+.checkout-title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.8rem, 3vw, 2.4rem);
+  margin-bottom: 2rem;
+}
+
+.checkout-layout {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 3rem;
+  align-items: start;
+}
+
+.checkout-form {
+  max-width: none;
+}
+
+.checkout-section-heading {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 1.5rem 0 1rem;
+}
+
+.checkout-form .checkout-section-heading:first-child {
+  margin-top: 0;
+}
+
+select.form-input {
+  cursor: pointer;
+}
+
+.checkout-payment-note {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  margin-bottom: 1.5rem;
+}
+
+.checkout-summary {
+  background: var(--color-bg-soft);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  position: sticky;
+  top: 100px;
+}
+
+.checkout-summary-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+  margin-bottom: 0.6rem;
+}
+
+.checkout-summary-total {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--color-text);
+  border-top: 1px solid var(--color-border);
+  padding-top: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.checkout-success {
+  text-align: center;
+  padding: 3rem 1rem;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.checkout-success-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  color: #fff;
+  font-size: 1.8rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 1.5rem;
+}
+
+.checkout-success h2 {
+  font-family: var(--font-serif);
+  font-size: 1.8rem;
+  margin-bottom: 0.75rem;
+}
+
+.checkout-success p {
+  color: var(--color-text-muted);
+  margin-bottom: 0.5rem;
+}
+
+.checkout-success-total {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--color-text) !important;
+  margin-bottom: 1.5rem !important;
+}
+
+.checkout-success-actions {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  margin-top: 1.5rem;
+}
+
+@media (max-width: 800px) {
+  .checkout-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .checkout-summary {
+    position: static;
+  }
+}

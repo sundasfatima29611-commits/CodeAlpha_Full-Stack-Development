@@ -238,35 +238,22 @@ img {
   transition: background-color 0.4s ease, border-radius 0.4s ease, box-shadow 0.4s ease, margin 0.4s ease, max-width 0.4s ease, padding 0.4s ease;
 }
 
-/* Past the hero (or scrolled on a non-hero page): floating glass pill */
+/* Past the hero (or scrolled on a non-hero page): subtle blurred bar (the
+   nav-links pill below is the primary visual element now, so the outer bar
+   itself stays a plain strip rather than becoming a second nested pill). */
 .navbar.scrolled {
-  background: transparent;
-  border-bottom-color: transparent;
-  backdrop-filter: none;
+  background: rgba(255, 255, 255, 0.85);
+  border-bottom-color: var(--color-border);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
 }
 
-.navbar.scrolled .navbar-container {
-  margin: 0.65rem auto 0;
-  max-width: calc(var(--max-width) - 3rem);
-  padding: 0.7rem 1.75rem;
-  background: rgba(255, 255, 255, 0.72);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border-radius: 999px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-}
-
-/* The glass pill's background is always light, so text must stay dark even
-   if navbar--on-hero (white text) is still active underneath it. */
+/* nav-links stays legible even if navbar--on-hero (white text) is still
+   active underneath the scrolled bar. */
 .navbar.scrolled.navbar--on-hero .logo,
-.navbar.scrolled.navbar--on-hero .nav-links a,
 .navbar.scrolled.navbar--on-hero .menu-toggle {
   color: var(--color-text-muted);
-}
-
-.navbar.scrolled.navbar--on-hero .nav-links a.active,
-.navbar.scrolled.navbar--on-hero .nav-links a:hover {
-  color: var(--color-primary);
 }
 
 .logo {
@@ -275,42 +262,35 @@ img {
   letter-spacing: 1px;
 }
 
+/* Pill-shaped nav group with the active item shown as a solid inner pill */
 .nav-links {
   display: flex;
-  gap: 2rem;
+  align-items: center;
+  gap: 0.2rem;
+  background: rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+  padding: 0.35rem;
+  transition: background-color var(--transition);
 }
 
 .nav-links a {
   position: relative;
   display: inline-block;
-  font-weight: 500;
+  padding: 0.55rem 1.2rem;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.9rem;
   color: var(--color-text-muted);
-  transition: color var(--transition), transform var(--transition);
+  transition: background-color var(--transition), color var(--transition);
 }
 
-.nav-links a::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -4px;
-  height: 2px;
-  background: currentColor;
-  border-radius: 2px;
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.3s ease;
-}
-
-.nav-links a.active,
 .nav-links a:hover {
   color: var(--color-primary);
-  transform: translateY(-1px);
 }
 
-.nav-links a.active::after,
-.nav-links a:hover::after {
-  transform: scaleX(1);
+.nav-links a.active {
+  background: var(--color-primary);
+  color: #fff;
 }
 
 .navbar-icons {
@@ -355,13 +335,21 @@ img {
   color: #fff;
 }
 
+.navbar--on-hero .nav-links {
+  background: rgba(255, 255, 255, 0.18);
+}
+
 .navbar--on-hero .nav-links a {
   color: rgba(255, 255, 255, 0.85);
 }
 
-.navbar--on-hero .nav-links a.active,
 .navbar--on-hero .nav-links a:hover {
   color: #fff;
+}
+
+.navbar--on-hero .nav-links a.active {
+  background: #fff;
+  color: var(--color-text);
 }
 
 .navbar--on-hero .menu-toggle {
@@ -638,6 +626,71 @@ img {
   padding: 2rem 0;
 }
 
+/* ---------- Testimonials ---------- */
+.testimonials {
+  background: var(--color-bg-soft);
+  padding: 3rem 1.5rem 4rem;
+}
+
+.testimonials-grid {
+  max-width: var(--max-width);
+  margin: 2rem auto 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.75rem;
+}
+
+.testimonial-card {
+  background: var(--color-bg);
+  border-radius: var(--radius);
+  padding: 2rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
+}
+
+.testimonial-stars {
+  color: var(--color-accent);
+  letter-spacing: 2px;
+  margin-bottom: 1rem;
+  transition: color 0.5s ease;
+}
+
+.testimonial-quote {
+  color: var(--color-text);
+  line-height: 1.7;
+  margin-bottom: 1.5rem;
+  font-style: italic;
+}
+
+.testimonial-author {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.testimonial-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  color: #fff;
+  font-weight: 700;
+  flex-shrink: 0;
+  transition: background-color 0.5s ease;
+}
+
+.testimonial-name {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.testimonial-role {
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+}
+
 /* ---------- Product Card (shared by homepage + products.html) ---------- */
 .product-card {
   display: block;
@@ -672,8 +725,12 @@ img {
   transform: scale(1.06);
 }
 
+.product-card-link {
+  display: block;
+}
+
 .product-card-info {
-  padding: 0.9rem 1rem 1.1rem;
+  padding: 0.9rem 1rem 0.5rem;
 }
 
 .product-card-name {
@@ -687,6 +744,24 @@ img {
   font-weight: 600;
   color: var(--color-accent);
   transition: color 0.5s ease;
+}
+
+.product-card-actions {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.6rem 1rem 1rem;
+}
+
+.product-card-btn {
+  flex: 1;
+  padding: 0.55rem 0.5rem;
+  font-size: 0.8rem;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+
+.product-card-btn:hover {
+  transform: none;
 }
 
 /* Scroll-reveal: cards/category tiles start hidden, IntersectionObserver adds .in-view.
@@ -767,10 +842,17 @@ img {
     left: 0;
     right: 0;
     background: #fff;
+    border-radius: 0;
     flex-direction: column;
+    align-items: stretch;
     padding: 1rem 1.5rem;
     display: none;
     border-bottom: 1px solid var(--color-border);
+  }
+
+  .nav-links a {
+    border-radius: var(--radius);
+    padding: 0.75rem 1rem;
   }
 
   .nav-links.open {

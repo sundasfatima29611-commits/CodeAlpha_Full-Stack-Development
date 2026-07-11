@@ -47,7 +47,7 @@ function renderOrderCard(order) {
   });
 
   const itemLines = order.orderItems
-    .map((item) => `<li>${item.name} &times; ${item.quantity} — $${(item.price * item.quantity).toFixed(2)}</li>`)
+    .map((item) => `<li>${escapeHtml(item.name)} &times; ${item.quantity} — $${(item.price * item.quantity).toFixed(2)}</li>`)
     .join('');
 
   return `

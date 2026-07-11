@@ -67,6 +67,7 @@ async function renderProductGrid(grid, category) {
   products.forEach((product, index) => {
     grid.appendChild(createProductCardElement(product, index));
   });
+  wireProductCardActions(grid);
 
   // app.js's own DOMContentLoaded-triggered call already ran (and found this
   // grid empty, since we render after it fires) — re-run now that cards exist.

@@ -30,14 +30,14 @@ async function renderProductDetail() {
     </nav>
     <div class="product-detail-layout">
       <div class="product-detail-image">
-        <img src="${productImageUrl(product)}" alt="${product.name}" />
+        <img src="${productImageUrl(product)}" alt="${escapeHtml(product.name)}" />
       </div>
       <div class="product-detail-info">
-        <h1>${product.name}</h1>
+        <h1>${escapeHtml(product.name)}</h1>
         <p class="product-detail-price">$${product.price.toFixed(2)}</p>
         <p class="product-detail-category">${categoryLabel}</p>
         <h2 class="product-detail-description-heading">Description</h2>
-        <p class="product-detail-description">${product.description || ''}</p>
+        <p class="product-detail-description">${escapeHtml(product.description)}</p>
 
         <div class="product-detail-cart-row">
           <div class="qty-stepper" id="qtyStepper">

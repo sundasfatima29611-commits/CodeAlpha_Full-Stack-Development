@@ -94,3 +94,20 @@ async function apiFetch(path, { method = 'GET', body, headers = {} } = {}) {
 
   return data;
 }
+
+// Escapes text before it's interpolated into an innerHTML template literal.
+// Needed anywhere free-text user input (names, addresses, review comments)
+// gets rendered back — without this, a user typing e.g. <img src=x onerror=...>
+// into an address field would have it execute the next time that address list
+// re-renders. Product names/descriptions come from our own seeded catalog
+// (not user-submitted), but every file escapes consistently rather than
+// trying to track which fields are "safe" today and which might not stay that way.
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, (ch) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;',
+  }[ch]));
+}

@@ -33,11 +33,11 @@ async function renderProfilePage() {
         <form class="form" id="profileForm" novalidate>
           <div class="form-group">
             <label class="form-label" for="name">Full Name</label>
-            <input class="form-input" type="text" id="name" value="${escapeAttr(user.name)}" required />
+            <input class="form-input" type="text" id="name" value="${escapeHtml(user.name)}" required />
           </div>
           <div class="form-group">
             <label class="form-label" for="email">Email</label>
-            <input class="form-input" type="email" id="email" value="${escapeAttr(user.email)}" required />
+            <input class="form-input" type="email" id="email" value="${escapeHtml(user.email)}" required />
           </div>
           <div class="form-group">
             <label class="form-label" for="password">New Password (leave blank to keep current)</label>
@@ -90,10 +90,6 @@ async function renderProfilePage() {
   initAddressForm();
 }
 
-function escapeAttr(str) {
-  return String(str || '').replace(/"/g, '&quot;');
-}
-
 async function safeGetAddresses() {
   try {
     return await getMyAddresses();
@@ -115,10 +111,10 @@ function renderAddressList(addresses) {
     .map(
       (addr) => `
     <div class="address-card" data-id="${addr._id}">
-      <p class="address-card-name">${addr.fullName}</p>
-      <p class="address-card-line">${addr.line1}${addr.line2 ? ', ' + addr.line2 : ''}</p>
-      <p class="address-card-line">${addr.city}${addr.state ? ', ' + addr.state : ''} ${addr.postalCode}</p>
-      <p class="address-card-line">${addr.country}</p>
+      <p class="address-card-name">${escapeHtml(addr.fullName)}</p>
+      <p class="address-card-line">${escapeHtml(addr.line1)}${addr.line2 ? ', ' + escapeHtml(addr.line2) : ''}</p>
+      <p class="address-card-line">${escapeHtml(addr.city)}${addr.state ? ', ' + escapeHtml(addr.state) : ''} ${escapeHtml(addr.postalCode)}</p>
+      <p class="address-card-line">${escapeHtml(addr.country)}</p>
       <button type="button" class="address-card-remove" data-id="${addr._id}">Remove</button>
     </div>
   `

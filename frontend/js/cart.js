@@ -45,10 +45,10 @@ function renderCart(container, cart) {
       (item) => `
     <div class="cart-row" data-slug="${item.product.slug}">
       <a href="product.html?id=${encodeURIComponent(item.product.slug)}" class="cart-row-image">
-        <img src="${productImageUrl(item.product)}" alt="${item.product.name}" />
+        <img src="${productImageUrl(item.product)}" alt="${escapeHtml(item.product.name)}" />
       </a>
       <div class="cart-row-info">
-        <a href="product.html?id=${encodeURIComponent(item.product.slug)}" class="cart-row-name">${item.product.name}</a>
+        <a href="product.html?id=${encodeURIComponent(item.product.slug)}" class="cart-row-name">${escapeHtml(item.product.name)}</a>
         <p class="cart-row-price">$${item.product.price.toFixed(2)}</p>
       </div>
       <div class="qty-stepper cart-row-qty">
@@ -57,7 +57,7 @@ function renderCart(container, cart) {
         <button type="button" class="qty-btn" data-action="inc" aria-label="Increase quantity">+</button>
       </div>
       <p class="cart-row-total">$${item.lineTotal.toFixed(2)}</p>
-      <button type="button" class="cart-row-remove" aria-label="Remove ${item.product.name}">&times;</button>
+      <button type="button" class="cart-row-remove" aria-label="Remove ${escapeHtml(item.product.name)}">&times;</button>
     </div>
   `
     )

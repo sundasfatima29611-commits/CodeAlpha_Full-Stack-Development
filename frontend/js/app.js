@@ -121,23 +121,79 @@ function initHeroSwatches() {
 }
 
 // Build a .product-card element for a product (shared with js/products.js).
+// The image/name/price live inside an inner <a> (product detail link); the
+// Add to Cart / Buy Now buttons are siblings, not nested inside that link —
+// buttons inside an <a> is invalid HTML and complicates click handling.
 // product.slug is the real backend identifier (product.html?id=<slug> — the
 // query param is still named "id" since that link shape predates the backend).
 function createProductCardElement(product, index) {
-  const card = document.createElement('a');
+  const card = document.createElement('div');
   card.className = 'product-card';
-  card.href = `product.html?id=${encodeURIComponent(product.slug)}`;
   card.style.setProperty('--i', index);
   card.innerHTML = `
-    <div class="product-card-image">
-      <img src="${productImageUrl(product)}" alt="${product.name}" loading="lazy" />
-    </div>
-    <div class="product-card-info">
-      <p class="product-card-name">${product.name}</p>
-      <p class="product-card-price">$${product.price.toFixed(2)}</p>
+    <a href="product.html?id=${encodeURIComponent(product.slug)}" class="product-card-link">
+      <div class="product-card-image">
+        <img src="${productImageUrl(product)}" alt="${escapeHtml(product.name)}" loading="lazy" />
+      </div>
+      <div class="product-card-info">
+        <p class="product-card-name">${escapeHtml(product.name)}</p>
+        <p class="product-card-price">$${product.price.toFixed(2)}</p>
+      </div>
+    </a>
+    <div class="product-card-actions">
+      <button type="button" class="btn btn-outline product-card-btn" data-action="add-cart" data-slug="${escapeHtml(product.slug)}">Add to Cart</button>
+      <button type="button" class="btn btn-primary product-card-btn" data-action="buy-now" data-slug="${escapeHtml(product.slug)}">Buy Now</button>
     </div>
   `;
   return card;
+}
+
+// Event delegation for Add to Cart / Buy Now — one listener per grid handles
+// every card in it, including cards added/replaced after the fact (filtering,
+// re-renders), rather than rewiring per-card listeners each time.
+function wireProductCardActions(grid) {
+  if (!grid || grid.dataset.actionsWired) return;
+  grid.dataset.actionsWired = 'true';
+
+  grid.addEventListener('click', async (e) => {
+    const btn = e.target.closest('.product-card-btn');
+    if (!btn) return;
+
+    const slug = btn.dataset.slug;
+    const action = btn.dataset.action;
+    const currentPage = window.location.pathname.split('/').pop() || 'index.html';
+
+    if (!isLoggedIn()) {
+      const target = action === 'buy-now' ? 'checkout.html' : currentPage;
+      window.location.href = `login.html?redirect=${encodeURIComponent(target)}`;
+      return;
+    }
+
+    btn.disabled = true;
+    const originalText = btn.textContent;
+
+    try {
+      await addToCart(slug, 1);
+      updateCartBadge();
+
+      if (action === 'buy-now') {
+        window.location.href = 'checkout.html';
+        return;
+      }
+
+      btn.textContent = 'Added ✓';
+      setTimeout(() => {
+        btn.textContent = originalText;
+        btn.disabled = false;
+      }, 1200);
+    } catch (err) {
+      btn.textContent = 'Try again';
+      setTimeout(() => {
+        btn.textContent = originalText;
+        btn.disabled = false;
+      }, 1500);
+    }
+  });
 }
 
 // Render the homepage "Trending Now" grid from the featured subset
@@ -151,6 +207,7 @@ async function renderFeaturedProducts() {
     products.forEach((product, index) => {
       grid.appendChild(createProductCardElement(product, index));
     });
+    wireProductCardActions(grid);
   } catch (e) {
     grid.innerHTML = '<p class="loading-text">Could not load products. Is the API running?</p>';
   }

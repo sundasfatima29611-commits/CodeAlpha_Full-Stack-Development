@@ -8,6 +8,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   await renderFeaturedProducts();
   initScrollReveal();
   updateCartBadge();
+  initNewsletterForm();
 });
 
 // Mobile nav menu toggle
@@ -22,25 +23,26 @@ function initNavToggle() {
   });
 }
 
-// Navbar: floating glass pill once scrolled, hides on scroll-down / reveals on
-// scroll-up, and drops the transparent "on hero" look once the hero scrolls
-// out of view (so nav text stays readable against the white sections below).
+// Homepage: nav keeps its transparent glass-pill "on hero" look permanently,
+// pinned in place — no color swap and no hide-on-scroll. Other pages: floating
+// glass bar that blurs once scrolled and hides on scroll-down / reveals on scroll-up.
 function initNavbarScroll() {
   const navbar = document.querySelector('.navbar');
   if (!navbar) return;
 
   const hero = document.getElementById('hero');
+
+  if (hero) {
+    navbar.classList.add('navbar--on-hero');
+    return;
+  }
+
   let lastY = window.scrollY;
 
   function update() {
     const y = window.scrollY;
 
     navbar.classList.toggle('scrolled', y > 40);
-
-    if (hero) {
-      const stillOverHero = hero.getBoundingClientRect().bottom > 80;
-      navbar.classList.toggle('navbar--on-hero', stillOverHero);
-    }
 
     if (y > lastY && y > 200) {
       navbar.classList.add('nav-hidden');
@@ -52,6 +54,28 @@ function initNavbarScroll() {
 
   update();
   window.addEventListener('scroll', update, { passive: true });
+}
+
+// Types a hero badge's own text out one character at a time. Re-runs every
+// time its photo becomes the front of the stack (see applyStackOrder below),
+// not just once — the badge's original text is cached on first run since the
+// element itself gets progressively overwritten as it "types".
+function typeBadge(badge) {
+  if (badge._typeTimer) clearTimeout(badge._typeTimer);
+  const fullText = badge.dataset.fullText || badge.textContent;
+  badge.dataset.fullText = fullText;
+  badge.textContent = '';
+
+  let i = 0;
+  const speed = 32;
+  function step() {
+    badge.textContent = fullText.slice(0, i);
+    i++;
+    if (i <= fullText.length) {
+      badge._typeTimer = setTimeout(step, speed);
+    }
+  }
+  step();
 }
 
 // Hero color-swatch theme switcher + photo stack shuffle
@@ -69,6 +93,8 @@ function initHeroSwatches() {
     stackOrder.forEach((photoIndex, position) => {
       photos[photoIndex].className = `hero-photo stack-${position}`;
     });
+    const frontBadge = photos[stackOrder[0]].querySelector('.hero-badge');
+    if (frontBadge) typeBadge(frontBadge);
   }
 
   applyStackOrder();
@@ -133,6 +159,7 @@ function createProductCardElement(product, index) {
   card.innerHTML = `
     <a href="product.html?id=${encodeURIComponent(product.slug)}" class="product-card-link">
       <div class="product-card-image">
+        ${product.featured ? '<span class="product-card-badge">Featured</span>' : ''}
         <img src="${productImageUrl(product)}" alt="${escapeHtml(product.name)}" loading="lazy" />
       </div>
       <div class="product-card-info">
@@ -260,21 +287,38 @@ async function updateCartBadge() {
   }
 }
 
-// Fade/rise product cards and category tiles into view as the user scrolls to them.
-// Safe to call more than once (e.g. products.js calls it again after rendering its
-// own grid, since that grid doesn't exist yet when app.js's DOMContentLoaded fires).
+// Fade/rise product cards, category tiles, testimonials, section headings,
+// and the brand-story block into view as the user scrolls to them. Safe to
+// call more than once (e.g. products.js calls it again after rendering its
+// own grid, since that grid doesn't exist yet when app.js's DOMContentLoaded
+// fires).
 function initScrollReveal() {
   const categoryCards = document.querySelectorAll('.category-card:not([data-revealed])');
   const productCards = document.querySelectorAll('.product-card:not([data-revealed])');
-  const targets = [...categoryCards, ...productCards];
+  const testimonialCards = document.querySelectorAll('.testimonial-card:not([data-revealed])');
+  const sectionTitles = document.querySelectorAll('.section-title:not([data-revealed])');
+  const storyMedia = document.querySelectorAll('.story-media:not([data-revealed])');
+  // Story copy reveals piece by piece (eyebrow, then headline, then body,
+  // then stats, then CTA) rather than the whole block fading in at once —
+  // reads more like a cinematic sequence than a single card popping in.
+  const storyStagger = document.querySelectorAll(
+    '.story-eyebrow:not([data-revealed]), .story-title:not([data-revealed]), .story-text:not([data-revealed]), .story-stats:not([data-revealed]), .story-cta:not([data-revealed])'
+  );
+
+  const targets = [...categoryCards, ...productCards, ...testimonialCards, ...sectionTitles, ...storyMedia, ...storyStagger];
   if (targets.length === 0) return;
 
   categoryCards.forEach((el, i) => el.style.setProperty('--i', i));
+  testimonialCards.forEach((el, i) => el.style.setProperty('--i', i));
+  storyStagger.forEach((el, i) => el.style.setProperty('--i', i));
 
   const observer = new IntersectionObserver((entries, obs) => {
     entries.forEach((entry) => {
       if (entry.isIntersecting) {
         entry.target.classList.add('in-view');
+        if (entry.target.classList.contains('story-stats')) {
+          animateStatsCountUp(entry.target);
+        }
         obs.unobserve(entry.target);
       }
     });
@@ -283,5 +327,56 @@ function initScrollReveal() {
   targets.forEach((el) => {
     el.setAttribute('data-revealed', '');
     observer.observe(el);
+  });
+}
+
+// Counts each stat number up from 0 the first time the story stats row
+// scrolls into view (skips "0" itself — animating 0 → 0 has nothing to show).
+function animateStatsCountUp(statsEl) {
+  const duration = 1100;
+  statsEl.querySelectorAll('.story-stat-num').forEach((el) => {
+    const target = parseInt(el.textContent, 10);
+    if (Number.isNaN(target) || target === 0) return;
+    const suffix = el.textContent.replace(/^-?\d+/, '');
+    const start = performance.now();
+
+    function step(now) {
+      const progress = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      el.textContent = Math.round(target * eased) + suffix;
+      if (progress < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  });
+}
+
+// Footer newsletter form — present on every page. There's no backend
+// endpoint for newsletter signups, so this is a decorative confirmation
+// (matches the site's other button micro-interactions) rather than a real
+// subscription; it never claims to send the email anywhere.
+function initNewsletterForm() {
+  const form = document.getElementById('newsletterForm');
+  if (!form) return;
+
+  const input = form.querySelector('.footer-newsletter-input');
+  const btn = form.querySelector('.footer-newsletter-btn');
+  const btnText = btn.querySelector('.footer-newsletter-btn-text');
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!input.value.trim() || !input.checkValidity()) {
+      input.focus();
+      return;
+    }
+
+    const original = btnText.textContent;
+    btn.disabled = true;
+    btnText.textContent = 'You’re on the list';
+    input.value = '';
+
+    setTimeout(() => {
+      btnText.textContent = original;
+      btn.disabled = false;
+    }, 2200);
   });
 }

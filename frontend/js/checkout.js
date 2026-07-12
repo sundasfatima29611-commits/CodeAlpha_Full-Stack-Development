@@ -47,8 +47,8 @@ function renderCheckoutForm(container, cart) {
     .map(
       (item) => `
     <div class="checkout-summary-row">
-      <span>${escapeHtml(item.product.name)} &times; ${item.quantity}</span>
-      <span>$${item.lineTotal.toFixed(2)}</span>
+      <span class="checkout-summary-item-name">${escapeHtml(item.product.name)} &times; ${item.quantity}</span>
+      <span class="checkout-summary-item-price">$${item.lineTotal.toFixed(2)}</span>
     </div>
   `
     )

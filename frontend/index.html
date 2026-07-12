@@ -24,7 +24,10 @@
   <!-- Navbar: transparent, merged visually into the hero -->
   <header class="navbar navbar--on-hero">
     <div class="navbar-container">
-      <a href="index.html" class="logo">Trendora</a>
+      <div class="navbar-brand">
+        <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">☰</button>
+        <a href="index.html" class="logo">Trendora</a>
+      </div>
 
       <nav class="nav-links" id="navLinks">
         <a href="index.html" class="active">Home</a>
@@ -39,38 +42,126 @@
         <a href="cart.html" class="icon-link" aria-label="Cart">
           🛍️ <span class="cart-count" id="cartCount">0</span>
         </a>
-        <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">☰</button>
       </div>
     </div>
   </header>
 
   <!-- Hero Section: full-bleed color-swatch hero -->
   <section class="hero" id="hero">
+    <div class="hero-ambient" aria-hidden="true">
+      <span class="ambient-blob ambient-blob--1"></span>
+      <span class="ambient-blob ambient-blob--2"></span>
+      <span class="ambient-blob ambient-blob--3"></span>
+      <span class="ambient-blob ambient-blob--4"></span>
+    </div>
+
     <div class="hero-blob"></div>
     <div class="hero-hill"></div>
 
     <div class="hero-text">
-      <h1 class="hero-title">NEW<br />ARRIVALS</h1>
+      <div class="hero-eyebrow"><span class="hero-eyebrow-line"></span>Collection 26 · Autumn</div>
+
+      <h1 class="hero-title">
+        <span class="hero-title-line">New</span>
+        <span class="hero-title-line hero-title-line--italic">Arrivals</span>
+      </h1>
       <p class="hero-subtitle">
         Fresh cuts and curated fits for every mood, every season, every you.
+        Softened cottons, sculpted silhouettes — made to be lived in.
       </p>
 
-      <div class="hero-swatches" id="heroSwatches">
-        <button class="swatch active" style="--swatch-color:#e8c15f" data-color="#e8c15f" aria-label="Gold theme"></button>
-        <button class="swatch" style="--swatch-color:#7fa8d9" data-color="#7fa8d9" aria-label="Blue theme"></button>
-        <button class="swatch" style="--swatch-color:#8fbf6f" data-color="#8fbf6f" aria-label="Green theme"></button>
-        <button class="swatch" style="--swatch-color:#e888a3" data-color="#e888a3" aria-label="Pink theme"></button>
+      <div class="hero-palette">
+        <span class="hero-palette-label">Palette</span>
+        <div class="hero-swatches" id="heroSwatches">
+          <button class="swatch active" style="--swatch-color:#e8c15f" data-color="#e8c15f" aria-label="Gold theme"></button>
+          <button class="swatch" style="--swatch-color:#7fa8d9" data-color="#7fa8d9" aria-label="Blue theme"></button>
+          <button class="swatch" style="--swatch-color:#8fbf6f" data-color="#8fbf6f" aria-label="Green theme"></button>
+          <button class="swatch" style="--swatch-color:#e888a3" data-color="#e888a3" aria-label="Pink theme"></button>
+          <button class="swatch" style="--swatch-color:#e2d478" data-color="#e2d478" aria-label="Yellow theme"></button>
+        </div>
       </div>
 
-      <a href="products.html" class="btn btn-primary hero-cta">Shop Now</a>
+      <div class="hero-actions">
+        <a href="products.html" class="btn btn-primary hero-cta">Shop Now →</a>
+        <a href="about.html" class="hero-watch-link">Show more</a>
+      </div>
+
+      <div class="hero-stats hero-stats--desktop">
+        <div class="hero-stat">
+          <span class="hero-stat-num">120+</span>
+          <span class="hero-stat-label">Pieces</span>
+        </div>
+        <div class="hero-stat">
+          <span class="hero-stat-num">5</span>
+          <span class="hero-stat-label">Colorways</span>
+        </div>
+        <div class="hero-stat">
+          <span class="hero-stat-num">'26</span>
+          <span class="hero-stat-label">Season</span>
+        </div>
+      </div>
     </div>
 
     <!-- Photo stack: one circle per swatch color. Clicking a swatch brings its match to the front. -->
     <div class="hero-visual" id="heroVisual">
-      <div class="hero-photo" data-color="#e8c15f" style="background-image: url('images/banners/hero-model-gold.png');"></div>
-      <div class="hero-photo" data-color="#7fa8d9" style="background-image: url('images/banners/hero-model-blue.png');"></div>
-      <div class="hero-photo" data-color="#8fbf6f" style="background-image: url('images/banners/hero-model-green.png');"></div>
-      <div class="hero-photo" data-color="#e888a3" style="background-image: url('images/banners/hero-model-pink.png');"></div>
+      <div class="hero-photo" data-color="#e8c15f" style="background-image: url('images/banners/hero-model-gold.png');">
+        <span class="hero-badge">Gold · $128</span>
+      </div>
+      <div class="hero-photo" data-color="#7fa8d9" style="background-image: url('images/banners/blue_model_hoodie-removebg-preview.png');">
+        <span class="hero-badge">Sky · $132</span>
+      </div>
+      <div class="hero-photo" data-color="#8fbf6f" style="background-image: url('images/banners/green_model_hoodie-removebg-preview.png');">
+        <span class="hero-badge">Meadow · $118</span>
+      </div>
+      <div class="hero-photo" data-color="#e888a3" style="background-image: url('images/banners/pimk_model_hoddie-removebg-preview.png');">
+        <span class="hero-badge">Rose · $148</span>
+      </div>
+      <div class="hero-photo" data-color="#e2d478" style="background-image: url('images/banners/yellow_model_hoodie-removebg-preview.png');">
+        <span class="hero-badge">Lemon · $138</span>
+      </div>
+    </div>
+
+    <!-- Mobile-only: same stats as above, re-shown below the photo stack to match the mobile layout -->
+    <div class="hero-stats hero-stats--mobile" aria-hidden="true">
+      <div class="hero-stat">
+        <span class="hero-stat-num">120+</span>
+        <span class="hero-stat-label">Pieces</span>
+      </div>
+      <div class="hero-stat">
+        <span class="hero-stat-num">5</span>
+        <span class="hero-stat-label">Colorways</span>
+      </div>
+      <div class="hero-stat">
+        <span class="hero-stat-num">'26</span>
+        <span class="hero-stat-label">Season</span>
+      </div>
+    </div>
+
+    <div class="hero-marquee" aria-hidden="true">
+      <div class="hero-marquee-track">
+        <span>Complimentary returns <i class="hero-marquee-dot">·</i> Members get 10% off <i class="hero-marquee-dot">·</i> Free shipping over $150 <i class="hero-marquee-dot">·</i> Made in small batches <i class="hero-marquee-dot">·</i></span>
+        <span>Complimentary returns <i class="hero-marquee-dot">·</i> Members get 10% off <i class="hero-marquee-dot">·</i> Free shipping over $150 <i class="hero-marquee-dot">·</i> Made in small batches <i class="hero-marquee-dot">·</i></span>
+        <span>Complimentary returns <i class="hero-marquee-dot">·</i> Members get 10% off <i class="hero-marquee-dot">·</i> Free shipping over $150 <i class="hero-marquee-dot">·</i> Made in small batches <i class="hero-marquee-dot">·</i></span>
+      </div>
+    </div>
+
+    <div class="hero-trust-bar" aria-hidden="true">
+      <div class="hero-trust-item">
+        <span class="hero-trust-icon">🚚</span>
+        <span>Free Shipping<br>over $150</span>
+      </div>
+      <div class="hero-trust-item">
+        <span class="hero-trust-icon">🏷️</span>
+        <span>Members<br>get 10% off</span>
+      </div>
+      <div class="hero-trust-item">
+        <span class="hero-trust-icon">↺</span>
+        <span>Complimentary<br>returns</span>
+      </div>
+      <div class="hero-trust-item">
+        <span class="hero-trust-icon">🛡️</span>
+        <span>Secure<br>checkout</span>
+      </div>
     </div>
   </section>
 
@@ -103,6 +194,41 @@
     <div class="product-grid" id="featuredProductGrid">
       <!-- Product cards injected by js/app.js -->
       <p class="loading-text">Loading products...</p>
+    </div>
+  </section>
+
+  <!-- Brand Story -->
+  <section class="story">
+    <div class="story-ambient" aria-hidden="true"></div>
+    <div class="story-container">
+      <div class="story-media">
+        <img src="images/products/skin%20co%20ords%20girl.jpg" alt="Trendora co-ord set, styled on model" loading="lazy" />
+      </div>
+      <div class="story-content">
+        <div class="story-eyebrow"><span class="story-eyebrow-line"></span>The Atelier</div>
+        <h2 class="story-title">Slow, <em>softly</em>, on purpose.</h2>
+        <p class="story-text">
+          Every Trendora piece begins with a single sketch and ends in the hands of
+          artisans who've worked our fabrics for decades. We release small — never
+          more than 200 units — so nothing sits in a warehouse and nothing sits
+          with you unloved.
+        </p>
+        <div class="story-stats">
+          <div class="story-stat">
+            <span class="story-stat-num">12</span>
+            <span class="story-stat-label">Ateliers</span>
+          </div>
+          <div class="story-stat">
+            <span class="story-stat-num">200</span>
+            <span class="story-stat-label">Max Per Drop</span>
+          </div>
+          <div class="story-stat">
+            <span class="story-stat-num">0</span>
+            <span class="story-stat-label">Overstock</span>
+          </div>
+        </div>
+        <a href="about.html" class="story-cta">Our Story →</a>
+      </div>
     </div>
   </section>
 
@@ -146,12 +272,40 @@
     </div>
   </section>
 
+  <!-- Marquee headline band -->
+  <section class="marquee-band" aria-hidden="true">
+    <div class="marquee-band-track">
+      <span>'26 <i class="marquee-star">✦</i> Made Slowly <i class="marquee-star">✦</i> Worn Softly <i class="marquee-star">✦</i> New Arrivals <i class="marquee-star">✦</i></span>
+      <span>'26 <i class="marquee-star">✦</i> Made Slowly <i class="marquee-star">✦</i> Worn Softly <i class="marquee-star">✦</i> New Arrivals <i class="marquee-star">✦</i></span>
+      <span>'26 <i class="marquee-star">✦</i> Made Slowly <i class="marquee-star">✦</i> Worn Softly <i class="marquee-star">✦</i> New Arrivals <i class="marquee-star">✦</i></span>
+    </div>
+  </section>
+
   <!-- Footer -->
   <footer class="footer">
+    <div class="footer-ambient" aria-hidden="true">
+      <span class="footer-blob footer-blob--1"></span>
+      <span class="footer-blob footer-blob--2"></span>
+    </div>
+
+    <div class="footer-newsletter">
+      <div class="footer-newsletter-copy">
+        <div class="footer-eyebrow"><span class="footer-eyebrow-line"></span>The List</div>
+        <h2 class="footer-newsletter-title">Be the <em>first</em> to know.</h2>
+        <p class="footer-newsletter-text">Early access, private drops, and stories from the atelier. No noise.</p>
+      </div>
+      <form class="footer-newsletter-form" id="newsletterForm" novalidate>
+        <input type="email" placeholder="your@email.com" class="footer-newsletter-input" required />
+        <button type="submit" class="footer-newsletter-btn">
+          <span class="footer-newsletter-btn-text">Subscribe</span>
+        </button>
+      </form>
+    </div>
+
     <div class="footer-container">
       <div class="footer-brand">
-        <h3>Trendora</h3>
-        <p>Fashion that fits your vibe.</p>
+        <h3><em>Tren</em>dora</h3>
+        <p>Crafted in small batches. Delivered with care.</p>
       </div>
       <div class="footer-links">
         <h4>Shop</h4>
@@ -166,8 +320,23 @@
         <a href="profile.html">Profile</a>
         <a href="orders.html">My Orders</a>
       </div>
+      <div class="footer-links">
+        <h4>Company</h4>
+        <a href="about.html">About</a>
+        <span class="footer-link-static">Contact</span>
+        <span class="footer-link-static">Shipping</span>
+        <span class="footer-link-static">Returns</span>
+      </div>
     </div>
-    <p class="footer-copy">&copy; 2026 Trendora. All rights reserved.</p>
+
+    <div class="footer-bottom">
+      <p class="footer-copy">&copy; 2026 Trendora. All rights reserved.</p>
+      <div class="footer-legal">
+        <span class="footer-link-static">Privacy</span>
+        <span class="footer-link-static">Terms</span>
+        <span class="footer-link-static">Cookies</span>
+      </div>
+    </div>
   </footer>
 
   <script src="js/apiClient.js"></script>

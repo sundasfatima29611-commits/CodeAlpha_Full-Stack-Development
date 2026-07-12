@@ -47,8 +47,10 @@
 
   <!-- Page Header -->
   <section class="products-header">
+    <div class="products-eyebrow"><span class="products-eyebrow-line"></span>Full Collection</div>
     <h1 class="products-title">Shop All</h1>
     <div class="filter-chips" id="filterChips">
+      <span class="chip-highlight" id="chipHighlight" aria-hidden="true"></span>
       <button type="button" class="chip active" data-category="all">All</button>
       <button type="button" class="chip" data-category="women">Women</button>
       <button type="button" class="chip" data-category="men">Men</button>
@@ -59,35 +61,20 @@
 
   <!-- Product Grid -->
   <section class="products-catalog">
-    <p class="products-count" id="productsCount"></p>
-    <div class="product-grid" id="productGrid">
-      <p class="loading-text">Loading products...</p>
+    <div class="products-toolbar">
+      <p class="products-count" id="productsCount"></p>
+      <div class="products-sort">
+        <label for="sortSelect">Sort by</label>
+        <select id="sortSelect">
+          <option value="featured">Featured</option>
+          <option value="price-asc">Price: Low to High</option>
+          <option value="price-desc">Price: High to Low</option>
+          <option value="newest">Newest</option>
+        </select>
+      </div>
     </div>
+    <div class="product-grid" id="productGrid"></div>
   </section>
-
-  <!-- Footer -->
-  <footer class="footer">
-    <div class="footer-container">
-      <div class="footer-brand">
-        <h3>Trendora</h3>
-        <p>Fashion that fits your vibe.</p>
-      </div>
-      <div class="footer-links">
-        <h4>Shop</h4>
-        <a href="products.html">All Products</a>
-        <a href="cart.html">Cart</a>
-        <a href="checkout.html">Checkout</a>
-      </div>
-      <div class="footer-links">
-        <h4>Account</h4>
-        <a href="login.html">Login</a>
-        <a href="register.html">Register</a>
-        <a href="profile.html">Profile</a>
-        <a href="orders.html">My Orders</a>
-      </div>
-    </div>
-    <p class="footer-copy">&copy; 2026 Trendora. All rights reserved.</p>
-  </footer>
 
   <script src="js/apiClient.js"></script>
   <script src="js/api.js"></script>

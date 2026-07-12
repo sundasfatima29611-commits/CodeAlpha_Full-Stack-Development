@@ -66,10 +66,29 @@
 
   <!-- Footer -->
   <footer class="footer">
+    <div class="footer-ambient" aria-hidden="true">
+      <span class="footer-blob footer-blob--1"></span>
+      <span class="footer-blob footer-blob--2"></span>
+    </div>
+
+    <div class="footer-newsletter">
+      <div class="footer-newsletter-copy">
+        <div class="footer-eyebrow"><span class="footer-eyebrow-line"></span>The List</div>
+        <h2 class="footer-newsletter-title">Be the <em>first</em> to know.</h2>
+        <p class="footer-newsletter-text">Early access, private drops, and stories from the atelier. No noise.</p>
+      </div>
+      <form class="footer-newsletter-form" id="newsletterForm" novalidate>
+        <input type="email" placeholder="your@email.com" class="footer-newsletter-input" required />
+        <button type="submit" class="footer-newsletter-btn">
+          <span class="footer-newsletter-btn-text">Subscribe</span>
+        </button>
+      </form>
+    </div>
+
     <div class="footer-container">
       <div class="footer-brand">
-        <h3>Trendora</h3>
-        <p>Fashion that fits your vibe.</p>
+        <h3><em>Tren</em>dora</h3>
+        <p>Crafted in small batches. Delivered with care.</p>
       </div>
       <div class="footer-links">
         <h4>Shop</h4>
@@ -84,8 +103,23 @@
         <a href="profile.html">Profile</a>
         <a href="orders.html">My Orders</a>
       </div>
+      <div class="footer-links">
+        <h4>Company</h4>
+        <a href="about.html">About</a>
+        <span class="footer-link-static">Contact</span>
+        <span class="footer-link-static">Shipping</span>
+        <span class="footer-link-static">Returns</span>
+      </div>
     </div>
-    <p class="footer-copy">&copy; 2026 Trendora. All rights reserved.</p>
+
+    <div class="footer-bottom">
+      <p class="footer-copy">&copy; 2026 Trendora. All rights reserved.</p>
+      <div class="footer-legal">
+        <span class="footer-link-static">Privacy</span>
+        <span class="footer-link-static">Terms</span>
+        <span class="footer-link-static">Cookies</span>
+      </div>
+    </div>
   </footer>
 
   <script src="js/apiClient.js"></script>

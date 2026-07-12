@@ -57,9 +57,22 @@ select.form-input {
 .checkout-summary-row {
   display: flex;
   justify-content: space-between;
+  gap: 0.75rem;
   font-size: 0.9rem;
   color: var(--color-text-muted);
   margin-bottom: 0.6rem;
+}
+
+.checkout-summary-item-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.checkout-summary-item-price {
+  flex-shrink: 0;
 }
 
 .checkout-summary-total {

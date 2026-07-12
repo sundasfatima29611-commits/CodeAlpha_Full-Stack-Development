@@ -1,4 +1,4 @@
-// Trendora — products.html: category filter chips + grid rendering
+// Trendora — products.html: category filter chips, sort, and grid rendering
 
 document.addEventListener('DOMContentLoaded', () => {
   initProductsPage();
@@ -7,19 +7,23 @@ document.addEventListener('DOMContentLoaded', () => {
 function initProductsPage() {
   const grid = document.getElementById('productGrid');
   const chips = document.querySelectorAll('#filterChips .chip');
+  const sortSelect = document.getElementById('sortSelect');
   if (!grid || chips.length === 0) return;
 
   const params = new URLSearchParams(window.location.search);
   const initialCategory = params.get('category') || 'all';
 
   setActiveChip(chips, initialCategory);
-  renderProductGrid(grid, initialCategory);
+  moveChipHighlight();
+  renderProductGrid(grid, initialCategory, sortSelect.value);
 
   chips.forEach((chip) => {
     chip.addEventListener('click', () => {
+      if (chip.classList.contains('active')) return;
       const category = chip.dataset.category;
       setActiveChip(chips, category);
-      renderProductGrid(grid, category);
+      moveChipHighlight();
+      renderProductGrid(grid, category, sortSelect.value);
 
       const url = new URL(window.location);
       if (category === 'all') {
@@ -30,6 +34,15 @@ function initProductsPage() {
       history.replaceState(null, '', url);
     });
   });
+
+  sortSelect.addEventListener('change', () => {
+    const activeChip = document.querySelector('#filterChips .chip.active');
+    renderProductGrid(grid, activeChip.dataset.category, sortSelect.value);
+  });
+
+  // The pill highlight is width/position-dependent — a font load or window
+  // resize can shift chip layout after the initial measurement.
+  window.addEventListener('resize', moveChipHighlight);
 }
 
 function setActiveChip(chips, category) {
@@ -38,8 +51,54 @@ function setActiveChip(chips, category) {
   });
 }
 
-async function renderProductGrid(grid, category) {
-  grid.innerHTML = '<p class="loading-text">Loading products...</p>';
+// Slides the highlight pill behind the chips to sit under whichever is
+// active, instead of each chip instantly swapping its own background —
+// reads the active chip's own box (both axes, since chips can wrap onto a
+// second row on narrow screens) instead of hardcoding per-chip widths, so
+// it stays correct if chip labels ever change.
+function moveChipHighlight() {
+  const highlight = document.getElementById('chipHighlight');
+  const active = document.querySelector('#filterChips .chip.active');
+  if (!highlight || !active) return;
+  highlight.style.width = `${active.offsetWidth}px`;
+  highlight.style.height = `${active.offsetHeight}px`;
+  highlight.style.transform = `translate(${active.offsetLeft}px, ${active.offsetTop}px)`;
+}
+
+function sortProducts(products, sortBy) {
+  const sorted = [...products];
+  switch (sortBy) {
+    case 'price-asc':
+      return sorted.sort((a, b) => a.price - b.price);
+    case 'price-desc':
+      return sorted.sort((a, b) => b.price - a.price);
+    case 'newest':
+      return sorted.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+    case 'featured':
+    default:
+      return sorted.sort((a, b) => (b.featured === true) - (a.featured === true));
+  }
+}
+
+// Renders N skeleton placeholder cards matching the real card's shape, so
+// the grid holds its structure while loading instead of collapsing to a
+// single line of "Loading..." text.
+function renderSkeletonGrid(grid, count = 8) {
+  grid.innerHTML = '';
+  for (let i = 0; i < count; i++) {
+    const card = document.createElement('div');
+    card.className = 'skeleton-card';
+    card.innerHTML = `
+      <div class="skeleton-shimmer skeleton-image"></div>
+      <div class="skeleton-shimmer skeleton-line skeleton-line--name"></div>
+      <div class="skeleton-shimmer skeleton-line skeleton-line--price"></div>
+    `;
+    grid.appendChild(card);
+  }
+}
+
+async function renderProductGrid(grid, category, sortBy) {
+  renderSkeletonGrid(grid);
 
   let products;
   try {
@@ -48,6 +107,8 @@ async function renderProductGrid(grid, category) {
     grid.innerHTML = '<p class="loading-text">Could not load products. Is the API running?</p>';
     return;
   }
+
+  products = sortProducts(products, sortBy);
 
   grid.innerHTML = '';
 

@@ -26,7 +26,20 @@
 
 /* Whenever --hero-accent changes (e.g. via the hero swatches), every
    element using --color-accent below transitions along with it. */
+html {
+  height: 100%;
+}
+
+/* Sticky footer: on short pages (e.g. "log in to see your orders" with no
+   list below it), the footer sits flush with the bottom of the viewport
+   instead of floating right under the sparse content with a big gap of
+   blank space filling the rest of the window. .navbar is position:fixed,
+   so it's out of flow and doesn't participate in this layout — only the
+   normal-flow sections (hero/main content + footer) do. */
 body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
   font-family: var(--font-main);
   color: var(--color-text);
   background: var(--color-bg);
@@ -54,12 +67,20 @@ img {
 .section-title::after {
   content: '';
   display: block;
-  width: 48px;
+  width: 0;
   height: 3px;
   margin: 0.75rem auto 0;
   background: var(--color-accent);
   border-radius: 2px;
   transition: background-color 0.5s ease;
+}
+
+.section-title.in-view::after {
+  animation: underlineDraw 0.5s ease 0.35s both;
+}
+
+@keyframes underlineDraw {
+  to { width: 48px; }
 }
 
 /* ---------- Buttons ---------- */
@@ -267,6 +288,19 @@ img {
   letter-spacing: 1px;
 }
 
+/* Groups the (mobile-only) hamburger with the logo so they sit together on
+   the left; .menu-toggle itself stays display:none until the 768px
+   breakpoint, so this is a no-op on desktop. */
+.navbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  /* Pinned explicitly: when .nav-links collapses to display:none on mobile,
+     grid auto-placement would otherwise shift navbar-icons into the middle
+     track instead of the right one. */
+  grid-column: 1;
+}
+
 /* Pill-shaped nav group with the active item shown as a solid inner pill */
 .nav-links {
   display: flex;
@@ -303,6 +337,8 @@ img {
   align-items: center;
   justify-content: flex-end;
   gap: 1rem;
+  /* Pinned to the right track for the same reason as .navbar-brand above. */
+  grid-column: 3;
 }
 
 .icon-link {
@@ -337,36 +373,57 @@ img {
   cursor: pointer;
 }
 
-/* Transparent variant: merges the navbar visually into a hero section below it */
+/* Homepage navbar: no full-width bar at all — the outer strip stays fully
+   transparent, and .navbar-container itself becomes one single floating
+   pill (logo + links + icons together), sized to its own content (not
+   stretched across the header) and opaque enough to stay legible no matter
+   what's scrolled underneath it — colorful hero or a plain white section. */
 .navbar--on-hero {
   background: transparent;
   border-bottom: none;
   backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* Keeps the base .navbar-container's grid layout (1fr auto 1fr — true
+   centering regardless of how wide the logo vs. icons happen to be) and just
+   widens the pill itself + gives it its own glass background/border. */
+.navbar--on-hero .navbar-container {
+  width: calc(100% - 4rem);
+  max-width: 1400px;
+  margin: 1rem auto;
+  padding: 1rem 2rem;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 999px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
 }
 
 .navbar--on-hero .logo {
-  color: #fff;
-}
-
-.navbar--on-hero .nav-links {
-  background: rgba(255, 255, 255, 0.18);
-}
-
-.navbar--on-hero .nav-links a {
-  color: rgba(255, 255, 255, 0.85);
-}
-
-.navbar--on-hero .nav-links a:hover {
-  color: #fff;
-}
-
-.navbar--on-hero .nav-links a.active {
-  background: #fff;
   color: var(--color-text);
 }
 
-.navbar--on-hero .menu-toggle {
+.navbar--on-hero .nav-links {
+  background: transparent;
+}
+
+.navbar--on-hero .nav-links a {
+  color: var(--color-text-muted);
+}
+
+.navbar--on-hero .nav-links a:hover {
+  color: var(--color-primary);
+}
+
+.navbar--on-hero .nav-links a.active {
+  background: var(--color-primary);
   color: #fff;
+}
+
+.navbar--on-hero .menu-toggle {
+  color: var(--color-text);
 }
 
 /* ---------- Hero Section: full-bleed color-swatch hero ---------- */
@@ -395,6 +452,133 @@ img {
   z-index: 1;
 }
 
+/* Ambient blobs: soft oversized glows drifting slowly behind everything else.
+   Colors are derived from --hero-accent via color-mix so they follow the
+   active palette automatically; `background`/`opacity` transitions handle the
+   crossfade when the swatch changes. `translate` (drift) and `transform`
+   (float-slower) are separate properties so both animations can run on the
+   same element at once without one overwriting the other. */
+.hero-ambient {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ambient-blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(60px);
+  opacity: 0.5;
+  transition: background 1.2s ease, opacity 1.2s ease;
+}
+
+.ambient-blob--1 {
+  width: 460px;
+  height: 460px;
+  top: -12%;
+  left: 2%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--hero-accent) 30%, white 70%) 0%, transparent 72%);
+  animation: drift 24s ease-in-out infinite;
+}
+
+.ambient-blob--2 {
+  width: 360px;
+  height: 360px;
+  bottom: -14%;
+  left: 26%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--hero-accent) 85%, black 15%) 0%, transparent 72%);
+  animation: drift 30s ease-in-out infinite reverse, float-slower 18s ease-in-out infinite;
+}
+
+.ambient-blob--3 {
+  width: 300px;
+  height: 300px;
+  top: 18%;
+  right: 8%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--hero-accent) 20%, white 80%) 0%, transparent 75%);
+  animation: drift 27s ease-in-out infinite;
+  animation-delay: -8s;
+}
+
+.ambient-blob--4 {
+  width: 240px;
+  height: 240px;
+  bottom: 8%;
+  right: 22%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--hero-accent) 60%, white 40%) 0%, transparent 72%);
+  animation: drift 21s ease-in-out infinite reverse, float-slower 26s ease-in-out infinite;
+  animation-delay: -12s;
+}
+
+@keyframes drift {
+  0%   { translate: 0 0; }
+  25%  { translate: 60px 40px; }
+  50%  { translate: 25px 95px; }
+  75%  { translate: -55px 45px; }
+  100% { translate: 0 0; }
+}
+
+@keyframes float-slower {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-45px); }
+}
+
+/* Marquee tagline: a quiet, seamlessly-looping strip pinned to the very
+   bottom of the hero, below the photo stack. Track holds three copies of
+   the text; animating exactly -33.333% (one copy's width) loops with no
+   visible seam or pause. */
+.hero-marquee {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  z-index: 3;
+  overflow: hidden;
+  pointer-events: none;
+  padding: 1.1rem 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.3);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+
+.hero-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 32s linear infinite;
+}
+
+.hero-marquee-track span {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding-right: 1.5rem;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(1rem, 1.8vw, 1.4rem);
+  white-space: nowrap;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.hero-marquee-dot {
+  font-style: normal;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+/* Mobile-only trust bar: replaces the italic-serif marquee below 1024px
+   (see the responsive section) with a compact 4-item icon strip, matching
+   the mobile hero design. Hidden on desktop by default. */
+.hero-trust-bar {
+  display: none;
+}
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-33.3333%); }
+}
+
 .hero-hill {
   position: absolute;
   bottom: -12%;
@@ -419,30 +603,112 @@ img {
   animation: heroFadeUp 1s ease both;
 }
 
+.hero-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.85);
+  margin-bottom: 1.1rem;
+  opacity: 0;
+  animation: heroLineReveal 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.hero-eyebrow-line {
+  width: 28px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.6);
+}
+
 .hero-title {
   font-family: var(--font-serif);
   font-size: clamp(2.4rem, 5vw, 3.6rem);
   font-weight: 600;
   line-height: 1.1;
-  color: #fff;
   margin-bottom: 1rem;
+}
+
+/* Each line rises into place on its own delay (reveal-up), then carries a
+   continuous light sheen across the letters (shimmer) once settled. The
+   sheen is a text-clipped gradient animated via background-position — a
+   different property than the reveal's opacity/transform, so both animations
+   run concurrently without fighting each other. */
+.hero-title-line {
+  display: block;
+  opacity: 0;
+  transform: translateY(28px);
+  color: #fff;
+  background: linear-gradient(
+    100deg,
+    rgba(255, 255, 255, 0.7) 0%,
+    rgba(255, 255, 255, 0.7) 40%,
+    #fff 50%,
+    rgba(255, 255, 255, 0.7) 60%,
+    rgba(255, 255, 255, 0.7) 100%
+  );
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: heroLineReveal 1s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+             shimmerSweep 5s linear infinite;
+}
+
+.hero-title-line:nth-child(1) {
+  animation-delay: 0.2s, 1.2s;
+}
+
+.hero-title-line:nth-child(2) {
+  animation-delay: 0.4s, 1.4s;
+}
+
+.hero-title-line--italic {
+  font-style: italic;
+  font-weight: 500;
+}
+
+@keyframes heroLineReveal {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes shimmerSweep {
+  from { background-position: -150% 0; }
+  to   { background-position: 150% 0; }
 }
 
 .hero-subtitle {
   font-weight: 300;
   font-size: 1rem;
   color: rgba(255, 255, 255, 0.9);
-  max-width: 320px;
+  max-width: 380px;
   margin-bottom: 1.75rem;
+}
+
+.hero-palette {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.hero-palette-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.7);
 }
 
 .hero-swatches {
   display: flex;
   gap: 0.75rem;
-  margin-bottom: 2rem;
 }
 
 .swatch {
+  position: relative;
   width: 34px;
   height: 34px;
   border-radius: 50%;
@@ -461,9 +727,80 @@ img {
   box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.9);
 }
 
+/* Soft animated halo pulsing outward from the active color — a quiet "this
+   one's selected" cue rather than a static ring. */
+.swatch.active::before {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  background: var(--swatch-color);
+  opacity: 0.5;
+  z-index: -1;
+  animation: swatchPulse 2.4s ease-out infinite;
+}
+
+@keyframes swatchPulse {
+  0%   { transform: scale(0.7); opacity: 0.55; }
+  70%  { transform: scale(1.7); opacity: 0; }
+  100% { transform: scale(1.7); opacity: 0; }
+}
+
+.hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  margin-bottom: 2.5rem;
+}
+
 .hero-cta {
   background: #fff;
   color: var(--color-text);
+}
+
+.hero-watch-link {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.9);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  transition: color var(--transition);
+}
+
+.hero-watch-link:hover {
+  color: #fff;
+}
+
+.hero-stats {
+  display: flex;
+  gap: 2.5rem;
+}
+
+/* Below 1024px the stats are re-shown under the photo stack (to match the
+   mobile layout) instead of directly under the CTA — see .hero-stats--mobile
+   in the responsive section. */
+.hero-stats--mobile {
+  display: none;
+}
+
+.hero-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.hero-stat-num {
+  font-family: var(--font-serif);
+  font-size: 1.3rem;
+  color: #fff;
+}
+
+.hero-stat-label {
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.7);
 }
 
 /* Photo stack: 4 circles, one per swatch color. JS reorders them via stack-0..stack-3 */
@@ -480,12 +817,40 @@ img {
 .hero-photo {
   position: absolute;
   border-radius: 50%;
-  background-color: color-mix(in srgb, var(--hero-accent) 35%, white 65%);
-  background-size: cover;
+  background-color: #fff;
+  background-size: contain;
+  background-repeat: no-repeat;
   background-position: center;
   border: 6px solid rgba(255, 255, 255, 0.9);
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
   transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Name + price pill — only shown on the front-of-stack photo, positioned
+   overlapping its top-right edge. Fades in slightly after the photo settles
+   into place so it doesn't feel like it's dragging along mid-transition. */
+.hero-badge {
+  position: absolute;
+  top: 32%;
+  right: -12%;
+  transform: translateY(-50%);
+  background: #fff;
+  color: var(--color-text);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  padding: 0.65rem 1.1rem;
+  border-radius: 999px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
+  opacity: 0;
+  z-index: 5;
+  transition: opacity 0.4s ease 0.25s;
+}
+
+.hero-photo.stack-0 .hero-badge {
+  opacity: 1;
 }
 
 /* Front of the stack: big, top-right, fills the enlarged hero-blob */
@@ -498,37 +863,43 @@ img {
   opacity: 1;
 }
 
-/* Behind it, cascading smaller toward the bottom-left */
+/* Behind it, cascading smaller toward the bottom-left — offset outside the
+   front circle's own footprint (not just tucked underneath it) so each one
+   reads as a distinct, mostly-visible circle rather than a hidden sliver. */
 .hero-photo.stack-1 {
   width: 220px;
   height: 220px;
-  bottom: 10px;
-  left: 0;
+  bottom: -60px;
+  left: -70px;
   z-index: 3;
   opacity: 0.95;
 }
 
 .hero-photo.stack-2 {
-  width: 150px;
-  height: 150px;
-  bottom: -20px;
-  left: 130px;
+  width: 140px;
+  height: 140px;
+  bottom: -110px;
+  left: 60px;
   z-index: 2;
-  opacity: 0.85;
+  opacity: 0.9;
 }
 
 .hero-photo.stack-3 {
-  width: 110px;
-  height: 110px;
-  bottom: -45px;
-  left: 230px;
+  width: 100px;
+  height: 100px;
+  bottom: -140px;
+  left: 170px;
   z-index: 1;
-  opacity: 0.7;
+  opacity: 0.85;
 }
 
-/* Blue swatch photo: bias crop toward the top so the model's forehead isn't clipped by the circle */
-.hero-photo[data-color="#7fa8d9"] {
-  background-position: center 15%;
+.hero-photo.stack-4 {
+  width: 72px;
+  height: 72px;
+  bottom: -160px;
+  left: 260px;
+  z-index: 1;
+  opacity: 0.8;
 }
 
 @keyframes heroFadeUp {
@@ -536,12 +907,13 @@ img {
   to { opacity: 1; transform: translateY(0); }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1024px) {
   .hero {
     flex-direction: column;
     justify-content: center;
     text-align: center;
     padding-top: 110px;
+    padding-bottom: 3rem;
     gap: 2.5rem;
   }
 
@@ -564,13 +936,55 @@ img {
   }
 
   .hero-photo.stack-0 { width: 260px; height: 260px; top: 0; right: 0; }
-  .hero-photo.stack-1 { width: 130px; height: 130px; bottom: 0; left: 0; }
-  .hero-photo.stack-2 { width: 90px; height: 90px; bottom: -10px; left: 80px; }
-  .hero-photo.stack-3 { width: 70px; height: 70px; bottom: -20px; left: 140px; }
+  .hero-photo.stack-1 { width: 130px; height: 130px; bottom: -34px; left: -40px; }
+  .hero-photo.stack-2 { width: 90px; height: 90px; bottom: -62px; left: 34px; }
+  .hero-photo.stack-3 { width: 70px; height: 70px; bottom: -78px; left: 96px; }
+  .hero-photo.stack-4 { width: 50px; height: 50px; bottom: -90px; left: 150px; }
+
+  /* Marquee is replaced by the trust bar below. */
+  .hero-marquee {
+    display: none;
+  }
+
+  .hero-trust-bar {
+    display: flex;
+    justify-content: center;
+    align-items: stretch;
+    gap: 0;
+    width: 100%;
+    max-width: 460px;
+    margin: 0.5rem auto 0;
+    padding: 1rem 0.5rem;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 999px;
+  }
+
+  .hero-trust-item {
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0 0.5rem;
+    border-right: 1px solid rgba(255, 255, 255, 0.25);
+    font-size: 0.68rem;
+    line-height: 1.35;
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  .hero-trust-item:last-child {
+    border-right: none;
+  }
+
+  .hero-trust-icon {
+    font-size: 1rem;
+  }
 }
 
 /* ---------- Categories ---------- */
 .categories {
+  width: 100%;
   max-width: var(--max-width);
   margin: 0 auto;
   padding: 2rem 1.5rem 3rem;
@@ -621,6 +1035,7 @@ img {
 
 /* ---------- Featured Products ---------- */
 .featured-products {
+  width: 100%;
   max-width: var(--max-width);
   margin: 0 auto;
   padding: 1rem 1.5rem 4rem;
@@ -639,6 +1054,194 @@ img {
   padding: 2rem 0;
 }
 
+/* ---------- Brand Story ---------- */
+.story {
+  position: relative;
+  overflow: hidden;
+  background: #150c10;
+}
+
+.story-container {
+  position: relative;
+  z-index: 1;
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 6rem 1.5rem;
+  display: grid;
+  grid-template-columns: minmax(0, 460px) 1fr;
+  gap: 4rem;
+  align-items: center;
+}
+
+/* Same drift-blob language as the hero/footer, tinted deep + tucked into the
+   top-right corner behind the copy — ties this section into the rest of the
+   theme-aware ambient background instead of reading as a flat dark box. */
+.story-ambient {
+  position: absolute;
+  top: -20%;
+  right: -10%;
+  width: 620px;
+  height: 620px;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--hero-accent) 55%, #150c10 45%) 0%, transparent 70%);
+  filter: blur(20px);
+  opacity: 0.45;
+  animation: float-slower 22s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.story-media {
+  position: relative;
+  z-index: 1;
+  border-radius: 28px;
+  overflow: hidden;
+  aspect-ratio: 3 / 4;
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.35);
+}
+
+.story-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+
+.story-content {
+  position: relative;
+  z-index: 1;
+}
+
+.story-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.55);
+  margin-bottom: 1.25rem;
+}
+
+.story-eyebrow-line {
+  width: 28px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.4);
+}
+
+.story-title {
+  font-family: var(--font-serif);
+  font-size: clamp(2.2rem, 4vw, 3.2rem);
+  line-height: 1.15;
+  font-weight: 600;
+  color: #fff;
+  margin-bottom: 1.5rem;
+}
+
+.story-title em {
+  font-style: italic;
+  font-weight: 500;
+}
+
+.story-text {
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 0.98rem;
+  line-height: 1.75;
+  max-width: 480px;
+  margin-bottom: 2.5rem;
+}
+
+.story-stats {
+  display: flex;
+  gap: 2.75rem;
+  margin-bottom: 2.5rem;
+}
+
+.story-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.story-stat-num {
+  font-family: var(--font-serif);
+  font-size: 1.6rem;
+  color: #fff;
+}
+
+.story-stat-label {
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.story-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.85rem 1.6rem;
+  border: 1.5px solid rgba(255, 255, 255, 0.5);
+  border-radius: 999px;
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: background-color var(--transition), border-color var(--transition), transform var(--transition);
+}
+
+.story-cta:hover {
+  background: #fff;
+  color: #150c10;
+  border-color: #fff;
+  transform: translateY(-2px);
+}
+
+/* ---------- Marquee headline band ---------- */
+.marquee-band {
+  overflow: hidden;
+  background: var(--color-bg-soft);
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  padding: 1.75rem 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+
+.marquee-band-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 32s linear infinite;
+}
+
+.marquee-band-track span {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding-right: 1.5rem;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(1.6rem, 3vw, 2.4rem);
+  white-space: nowrap;
+  color: var(--color-text);
+}
+
+.marquee-star {
+  display: inline-block;
+  font-style: normal;
+  font-size: 1rem;
+  color: var(--color-accent);
+  transition: color 0.5s ease;
+  animation: starSpin 6s linear infinite;
+}
+
+@keyframes starSpin {
+  to { transform: rotate(360deg); }
+}
+
 /* ---------- Testimonials ---------- */
 .testimonials {
   background: var(--color-bg-soft);
@@ -646,6 +1249,7 @@ img {
 }
 
 .testimonials-grid {
+  width: 100%;
   max-width: var(--max-width);
   margin: 2rem auto 0;
   display: grid;
@@ -658,6 +1262,12 @@ img {
   border-radius: var(--radius);
   padding: 2rem;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
+  transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.4s ease;
+}
+
+.testimonial-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
 }
 
 .testimonial-stars {
@@ -722,9 +1332,26 @@ img {
 }
 
 .product-card-image {
+  position: relative;
   aspect-ratio: 3 / 4;
   overflow: hidden;
   background: var(--color-border);
+}
+
+.product-card-badge {
+  position: absolute;
+  top: 0.7rem;
+  left: 0.7rem;
+  z-index: 2;
+  background: #fff;
+  color: var(--color-text);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
 }
 
 .product-card-image img {
@@ -780,18 +1407,35 @@ img {
   transform: none;
 }
 
-/* Scroll-reveal: cards/category tiles start hidden, IntersectionObserver adds .in-view.
-   Uses an animation (not a transition) on opacity/transform so it doesn't fight with
-   the hover-lift transform above once the reveal has finished. */
+/* Scroll-reveal: cards/tiles/headings start hidden, IntersectionObserver adds
+   .in-view (see initScrollReveal in js/app.js). Uses an animation (not a
+   transition) on opacity/transform so it doesn't fight with the hover-lift
+   transform above once the reveal has finished. */
 .product-card,
-.category-card {
+.category-card,
+.testimonial-card,
+.section-title,
+.story-media,
+.story-eyebrow,
+.story-title,
+.story-text,
+.story-stats,
+.story-cta {
   opacity: 0;
 }
 
 .product-card.in-view,
-.category-card.in-view {
+.category-card.in-view,
+.testimonial-card.in-view,
+.section-title.in-view,
+.story-media.in-view,
+.story-eyebrow.in-view,
+.story-title.in-view,
+.story-text.in-view,
+.story-stats.in-view,
+.story-cta.in-view {
   animation: cardFadeUp 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
-  animation-delay: calc(var(--i, 0) * 60ms);
+  animation-delay: calc(var(--i, 0) * 90ms);
 }
 
 @keyframes cardFadeUp {
@@ -801,57 +1445,306 @@ img {
 
 /* ---------- Footer ---------- */
 .footer {
+  position: relative;
+  overflow: hidden;
   background: var(--color-primary);
   color: #f0f0f0;
   border-top: 4px solid var(--color-accent);
   transition: border-color 0.5s ease;
-  padding: 3rem 1.5rem 1.5rem;
+  padding: 0 1.5rem 1.5rem;
+  margin-top: auto;
 }
 
-.footer-container {
+/* Same drift/float-slower keyframes as the hero's ambient blobs (defined
+   above) — reused here at low opacity so the footer feels like part of the
+   same living background rather than a flat, static cap on the page. */
+.footer-ambient {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.footer-blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(70px);
+  opacity: 0.35;
+}
+
+.footer-blob--1 {
+  width: 420px;
+  height: 420px;
+  top: -18%;
+  left: -8%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--hero-accent) 55%, white 45%) 0%, transparent 72%);
+  animation: drift 26s ease-in-out infinite;
+}
+
+.footer-blob--2 {
+  width: 340px;
+  height: 340px;
+  bottom: -20%;
+  right: -6%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--hero-accent) 70%, black 10%) 0%, transparent 72%);
+  animation: drift 32s ease-in-out infinite reverse, float-slower 20s ease-in-out infinite;
+}
+
+/* ---------- Footer: newsletter band ---------- */
+.footer-newsletter {
+  position: relative;
+  z-index: 1;
   max-width: var(--max-width);
   margin: 0 auto;
-  display: flex;
-  flex-wrap: wrap;
+  padding: 4.5rem 0 3.5rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 2.5rem;
-  justify-content: space-between;
+  align-items: end;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.footer-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.6);
+  margin-bottom: 1rem;
+}
+
+.footer-eyebrow-line {
+  width: 28px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.4);
+}
+
+.footer-newsletter-title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.9rem, 3.4vw, 2.8rem);
+  font-weight: 600;
+  line-height: 1.1;
+  color: #fff;
+}
+
+.footer-newsletter-title em {
+  font-style: italic;
+  font-weight: 500;
+}
+
+.footer-newsletter-text {
+  margin-top: 1rem;
+  max-width: 380px;
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 0.92rem;
+}
+
+.footer-newsletter-form {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  transition: border-color var(--transition);
+}
+
+.footer-newsletter-form:focus-within,
+.footer-newsletter-form:hover {
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+.footer-newsletter-input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  padding: 0.75rem 1.1rem;
+  font-family: var(--font-main);
+  font-size: 0.9rem;
+  color: #fff;
+}
+
+.footer-newsletter-input::placeholder {
+  color: rgba(255, 255, 255, 0.45);
+}
+
+/* Glossy sweep on hover — a light band travels across the button, same
+   slow/continuous feel as the hero's shimmer text rather than a snap effect. */
+.footer-newsletter-btn {
+  position: relative;
+  overflow: hidden;
+  background: #fff;
+  color: var(--color-text);
+  border: none;
+  border-radius: 999px;
+  padding: 0.75rem 1.6rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: transform 0.3s ease;
+  flex-shrink: 0;
+}
+
+.footer-newsletter-btn:hover {
+  transform: scale(1.03);
+}
+
+.footer-newsletter-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, rgba(0, 0, 0, 0.12) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 0.7s ease;
+}
+
+.footer-newsletter-btn:hover::after {
+  transform: translateX(120%);
+}
+
+/* ---------- Footer: link columns ---------- */
+.footer-container {
+  position: relative;
+  z-index: 1;
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding-top: 3.5rem;
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr 1fr;
+  gap: 2.5rem;
 }
 
 .footer-brand h3 {
-  font-size: 1.4rem;
-  margin-bottom: 0.5rem;
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  margin-bottom: 0.6rem;
+}
+
+.footer-brand h3 em {
+  font-style: italic;
 }
 
 .footer-brand p {
   color: #b5b5b5;
   max-width: 260px;
+  font-size: 0.88rem;
 }
 
 .footer-links h4 {
-  margin-bottom: 0.8rem;
-  font-size: 1rem;
+  margin-bottom: 0.9rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.6);
 }
 
-.footer-links a {
+/* Shared underline-grow hover treatment for both real links (<a>) and inert
+   placeholder labels (<span>, for sections like Contact/Privacy that don't
+   have a page to navigate to yet — kept in the list for a complete-feeling
+   footer without faking a destination). */
+.footer-links a,
+.footer-link-static {
+  position: relative;
   display: block;
+  width: fit-content;
   color: #b5b5b5;
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.6rem;
+  font-size: 0.9rem;
+  cursor: pointer;
   transition: color var(--transition);
 }
 
-.footer-links a:hover {
+.footer-link-static {
+  cursor: default;
+}
+
+.footer-links a::after,
+.footer-link-static::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 0;
+  height: 1px;
+  background: currentColor;
+  transition: width var(--transition);
+}
+
+.footer-links a:hover,
+.footer-link-static:hover {
   color: #fff;
 }
 
+.footer-links a:hover::after,
+.footer-link-static:hover::after {
+  width: 100%;
+}
+
+/* ---------- Footer: bottom legal bar ---------- */
+.footer-bottom {
+  position: relative;
+  z-index: 1;
+  max-width: var(--max-width);
+  margin: 0 auto;
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
 .footer-copy {
-  text-align: center;
   color: #7d7d7d;
-  font-size: 0.85rem;
-  margin-top: 2.5rem;
+  font-size: 0.82rem;
+}
+
+.footer-legal {
+  display: flex;
+  gap: 1.75rem;
+}
+
+.footer-legal .footer-link-static {
+  margin-bottom: 0;
+  font-size: 0.82rem;
+  color: #7d7d7d;
 }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 768px) {
+  /* Stats (120+ / Colorways / Season) are hidden entirely on mobile/tablet. */
+  .hero-stats--desktop,
+  .hero-stats--mobile {
+    display: none;
+  }
+
+  /* "New Arrivals" fits on a single line on mobile/tablet instead of stacking. */
+  .hero-title {
+    white-space: nowrap;
+    font-size: clamp(1.6rem, 8vw, 2.6rem);
+  }
+
+  .hero-title-line {
+    display: inline;
+  }
+
+  /* "Collection 26 · Autumn" is hidden on mobile/tablet. */
+  .hero-eyebrow {
+    display: none;
+  }
+
   .nav-links,
   .navbar--on-hero .nav-links {
     position: absolute;
@@ -885,5 +1778,44 @@ img {
 
   .menu-toggle {
     display: block;
+  }
+
+  .footer-newsletter {
+    grid-template-columns: 1fr;
+    align-items: start;
+    gap: 1.5rem;
+    padding: 3.5rem 0 2.5rem;
+  }
+
+  .footer-newsletter-form {
+    width: 100%;
+  }
+
+  .footer-container {
+    grid-template-columns: 1fr 1fr;
+    row-gap: 2.5rem;
+  }
+
+  .footer-brand {
+    grid-column: 1 / -1;
+  }
+
+  .footer-bottom {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .story-container {
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+    padding: 4rem 1.5rem;
+  }
+
+  .story-media {
+    aspect-ratio: 4 / 3;
+  }
+
+  .story-stats {
+    gap: 1.75rem;
   }
 }

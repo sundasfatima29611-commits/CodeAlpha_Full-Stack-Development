@@ -74,6 +74,13 @@ const TRENDORA_PRODUCTS = [
   { id: 'hoodie-emerald', name: 'Emerald Hoodie', price: 36.00, category: 'women', image: 'hoodies5.jpeg', featured: false, description: 'A relaxed emerald pullover hoodie with a soft brushed interior.' },
   { id: 'hoodie-mauve', name: 'Mauve Hoodie', price: 48.00, category: 'women', image: 'hoodies6.jpeg', featured: false, description: 'An oversized mauve hoodie in heavyweight fleece, matched with joggers.' },
   { id: 'hoodie-burgundy', name: 'Burgundy Hoodie', price: 40.00, category: 'women', image: 'hoodies7.jpeg', featured: false, description: 'A relaxed burgundy pullover hoodie with a kangaroo pocket.' },
+
+  // New Arrivals hero sets — the 5 co-ord looks featured on the homepage banner.
+  { id: 'new-arrivals-gold', name: 'Gold Fleece Co-ord Set', price: 128.00, category: 'women', image: 'hero-set-gold.png', featured: true, description: 'The New Arrivals hero set in warm gold fleece — an oversized hoodie and matching wide-leg joggers in a heavyweight brushed cotton blend.' },
+  { id: 'new-arrivals-sky', name: 'Sky Fleece Co-ord Set', price: 132.00, category: 'women', image: 'hero-set-sky.png', featured: true, description: 'A powder-blue hoodie and jogger set in the same plush fleece as the hero set, finished with a relaxed, oversized fit.' },
+  { id: 'new-arrivals-meadow', name: 'Meadow Fleece Co-ord Set', price: 118.00, category: 'women', image: 'hero-set-meadow.png', featured: false, description: 'A sage-green hoodie and jogger set in soft brushed fleece, cut generously for easy layering.' },
+  { id: 'new-arrivals-rose', name: 'Rose Fleece Co-ord Set', price: 148.00, category: 'women', image: 'hero-set-rose.png', featured: true, description: 'The signature Rose set from the New Arrivals banner — a pink oversized hoodie and matching joggers in premium brushed fleece.' },
+  { id: 'new-arrivals-lemon', name: 'Lemon Fleece Co-ord Set', price: 138.00, category: 'women', image: 'hero-set-lemon.png', featured: false, description: 'A soft lemon-yellow hoodie and jogger set in heavyweight fleece, rounding out the New Arrivals colorway lineup.' },
 ];
 
 // Node/CommonJS export (backend/utils/seedProducts.js) — no-ops in the browser,

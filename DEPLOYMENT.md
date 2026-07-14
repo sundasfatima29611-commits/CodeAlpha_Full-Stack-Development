@@ -34,7 +34,7 @@ Keep this string handy — it's the `MONGO_URI` for the next step.
 2. At [render.com](https://render.com), sign up / log in → **New** → **Web Service**.
 3. Connect your GitHub repo.
 4. Configure:
-   - **Root Directory**: `trendora/backend`
+   - **Root Directory**: `backend`
    - **Runtime**: Node
    - **Build Command**: `npm install`
    - **Start Command**: `npm start`
@@ -52,7 +52,7 @@ Keep this string handy — it's the `MONGO_URI` for the next step.
 6. Deploy. Once live, note the service URL (e.g. `https://trendora-api.onrender.com`).
 7. Seed the production database once, from your machine, pointed at Atlas:
    ```bash
-   cd trendora/backend
+   cd backend
    MONGO_URI="<your Atlas connection string>" npm run seed
    ```
 8. Sanity check: `curl https://<your-render-url>/api/health` → `{"status":"ok"}`.
@@ -66,7 +66,7 @@ take ~30–60s to wake up on the next request. That's normal, not a bug.
 
 The frontend is plain static files — no build step.
 
-1. In `trendora/frontend/js/apiClient.js`, set `PRODUCTION_API_BASE_URL` to
+1. In `frontend/js/apiClient.js`, set `PRODUCTION_API_BASE_URL` to
    your Render URL + `/api`, e.g.:
    ```js
    const PRODUCTION_API_BASE_URL = 'https://trendora-api.onrender.com/api';
@@ -74,9 +74,9 @@ The frontend is plain static files — no build step.
    Commit this change.
 2. At [netlify.com](https://netlify.com), sign up / log in → **Add new site** → **Import an existing project** → connect the same GitHub repo.
 3. Configure:
-   - **Base directory**: `trendora/frontend`
+   - **Base directory**: `frontend`
    - **Build command**: (leave empty)
-   - **Publish directory**: `trendora/frontend` (or `.` relative to the base directory)
+   - **Publish directory**: `frontend` (or `.` relative to the base directory)
 4. Deploy. Note the resulting URL (e.g. `https://trendora.netlify.app`).
 5. Back in Render, set the backend's `CLIENT_ORIGIN` env var to this URL and
    redeploy the backend (or trigger a manual restart) — this is what allows

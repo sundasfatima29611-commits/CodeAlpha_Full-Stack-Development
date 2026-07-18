@@ -1,12 +1,24 @@
-// Trendora — checkout.html: shipping form + order creation via /api/orders.
-// No real payment gateway is wired up — "payment method" is just recorded on
-// the order (e.g. "Cash on Delivery"); nothing here processes actual payment.
+// Trendora — checkout.html: shipping form + order creation, then a
+// hosted-redirect payment step (Stripe / JazzCash / Easypaisa) or Cash on
+// Delivery. Real gateways run in sandbox/test mode — see README/.env.example.
 
 const FREE_SHIPPING_THRESHOLD = 100;
 const FLAT_SHIPPING = 8;
 
+const PAYMENT_METHODS = [
+  { id: 'stripe', label: 'Card (Stripe)', hint: 'Visa, Mastercard, Amex — test mode' },
+  { id: 'jazzcash', label: 'JazzCash', hint: 'Mobile wallet / card' },
+  { id: 'easypaisa', label: 'Easypaisa', hint: 'Mobile account' },
+  { id: 'cod', label: 'Cash on Delivery', hint: 'Pay when it arrives' },
+];
+
 document.addEventListener('DOMContentLoaded', () => {
-  renderCheckoutPage();
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('orderId') && params.get('provider')) {
+    renderPaymentReturn(params.get('orderId'), params.get('provider'), params.get('status'), params.get('sessionId'));
+  } else {
+    renderCheckoutPage();
+  }
 });
 
 async function renderCheckoutPage() {
@@ -54,6 +66,16 @@ function renderCheckoutForm(container, cart) {
     )
     .join('');
 
+  const paymentTiles = PAYMENT_METHODS.map(
+    (method, index) => `
+    <label class="payment-tile${index === 0 ? ' selected' : ''}">
+      <input type="radio" name="paymentMethod" value="${method.id}" ${index === 0 ? 'checked' : ''} />
+      <span class="payment-tile-label">${method.label}</span>
+      <span class="payment-tile-hint">${method.hint}</span>
+    </label>
+  `
+  ).join('');
+
   container.innerHTML = `
     <div class="checkout-layout">
       <form class="form checkout-form" id="checkoutForm" novalidate>
@@ -97,14 +119,10 @@ function renderCheckoutForm(container, cart) {
         </div>
 
         <h2 class="checkout-section-heading">Payment</h2>
-        <div class="form-group">
-          <label class="form-label" for="paymentMethod">Payment Method</label>
-          <select class="form-input" id="paymentMethod">
-            <option value="Cash on Delivery">Cash on Delivery</option>
-            <option value="Card on Delivery">Card on Delivery</option>
-          </select>
+        <div class="payment-tiles" id="paymentTiles">
+          ${paymentTiles}
         </div>
-        <p class="checkout-payment-note">This is a demo store — no real payment is processed.</p>
+        <p class="checkout-payment-note">Stripe/JazzCash/Easypaisa run in sandbox/test mode here — no real money moves.</p>
 
         <p class="form-message" id="formMessage"></p>
         <button type="submit" class="btn btn-primary" id="submitBtn">Place Order</button>
@@ -129,6 +147,13 @@ function renderCheckoutForm(container, cart) {
     </div>
   `;
 
+  const tilesWrap = document.getElementById('paymentTiles');
+  tilesWrap.addEventListener('change', () => {
+    tilesWrap.querySelectorAll('.payment-tile').forEach((tile) => {
+      tile.classList.toggle('selected', tile.querySelector('input').checked);
+    });
+  });
+
   document.getElementById('checkoutForm').addEventListener('submit', handleSubmitOrder);
 }
 
@@ -150,7 +175,8 @@ async function handleSubmitOrder(e) {
     country: document.getElementById('country').value.trim(),
     phone: document.getElementById('phone').value.trim(),
   };
-  const paymentMethod = document.getElementById('paymentMethod').value;
+  const providerId = document.querySelector('input[name="paymentMethod"]:checked').value;
+  const providerMeta = PAYMENT_METHODS.find((m) => m.id === providerId);
 
   if (!shippingAddress.fullName || !shippingAddress.line1 || !shippingAddress.city || !shippingAddress.postalCode || !shippingAddress.country) {
     message.textContent = 'Please fill in all required address fields.';
@@ -162,8 +188,16 @@ async function handleSubmitOrder(e) {
   submitBtn.textContent = 'Placing order...';
 
   try {
-    const order = await createOrder(shippingAddress, paymentMethod);
-    renderOrderSuccess(order);
+    const order = await createOrder(shippingAddress, providerMeta.label);
+
+    if (providerId === 'cod') {
+      renderOrderSuccess(order);
+      updateCartBadge();
+      return;
+    }
+
+    submitBtn.textContent = `Redirecting to ${providerMeta.label}...`;
+    await redirectToPaymentProvider(providerId, order._id);
     updateCartBadge();
   } catch (err) {
     message.textContent = err.message || 'Could not place order.';
@@ -171,6 +205,43 @@ async function handleSubmitOrder(e) {
     submitBtn.disabled = false;
     submitBtn.textContent = 'Place Order';
   }
+}
+
+async function redirectToPaymentProvider(providerId, orderId) {
+  if (providerId === 'stripe') {
+    const { url } = await createStripeSession(orderId);
+    window.location.href = url;
+    return;
+  }
+
+  if (providerId === 'jazzcash') {
+    const { actionUrl, fields } = await createJazzCashTransaction(orderId);
+    submitRedirectForm(actionUrl, fields);
+    return;
+  }
+
+  if (providerId === 'easypaisa') {
+    const { actionUrl, fields } = await createEasypaisaTransaction(orderId);
+    submitRedirectForm(actionUrl, fields);
+    return;
+  }
+}
+
+// JazzCash/Easypaisa hosted checkout expects a browser-submitted POST form
+// (not a simple GET redirect) — build one on the fly and submit it.
+function submitRedirectForm(actionUrl, fields) {
+  const form = document.createElement('form');
+  form.method = 'POST';
+  form.action = actionUrl;
+  Object.entries(fields).forEach(([name, value]) => {
+    const input = document.createElement('input');
+    input.type = 'hidden';
+    input.name = name;
+    input.value = value;
+    form.appendChild(input);
+  });
+  document.body.appendChild(form);
+  form.submit();
 }
 
 function renderOrderSuccess(order) {
@@ -181,10 +252,72 @@ function renderOrderSuccess(order) {
       <h2>Order Placed!</h2>
       <p>Thanks for your order. Your order number is <strong>${order._id}</strong>.</p>
       <p class="checkout-success-total">Total: $${order.totalPrice.toFixed(2)}</p>
+      <p class="checkout-success-payment">Payment method: ${escapeHtml(order.paymentMethod)}</p>
       <div class="checkout-success-actions">
         <a href="orders.html" class="btn btn-primary">View My Orders</a>
         <a href="products.html" class="btn btn-outline">Continue Shopping</a>
       </div>
     </div>
   `;
+}
+
+// Handles the ?orderId=&provider=&status= the payment provider (or our own
+// backend callback) redirects back to after a hosted-checkout attempt.
+async function renderPaymentReturn(orderId, provider, status, sessionId) {
+  const container = document.getElementById('checkoutContent');
+  if (!container) return;
+
+  container.innerHTML = '<p class="loading-text">Confirming your payment...</p>';
+
+  let order;
+  try {
+    order = await getOrderById(orderId);
+  } catch (e) {
+    container.innerHTML = '<p class="loading-text">Could not confirm your order. Check My Orders for its status.</p>';
+    return;
+  }
+
+  // Stripe's webhook needs a publicly reachable URL, which localhost isn't —
+  // confirm directly with Stripe here instead of waiting on a webhook that
+  // may never arrive. JazzCash/Easypaisa already mark the order paid inside
+  // their own callback (synchronously, before redirecting here), so they
+  // don't need this extra step.
+  if (provider === 'stripe' && sessionId && !order.isPaid) {
+    try {
+      order = await verifyStripeSession(orderId, sessionId);
+    } catch (e) {
+      // Ignore — fall through to whatever the order's current state is.
+    }
+  }
+
+  if (order.isPaid) {
+    renderOrderSuccess(order);
+    updateCartBadge();
+    return;
+  }
+
+  container.innerHTML = `
+    <div class="checkout-success checkout-success--failed">
+      <div class="checkout-success-icon checkout-success-icon--failed">&times;</div>
+      <h2>Payment ${status === 'cancelled' ? 'Cancelled' : 'Not Completed'}</h2>
+      <p>Your order <strong>${order._id}</strong> hasn't been paid yet via ${escapeHtml(provider)}.</p>
+      <div class="checkout-success-actions">
+        <button type="button" class="btn btn-primary" id="retryPaymentBtn">Try Payment Again</button>
+        <a href="orders.html" class="btn btn-outline">View My Orders</a>
+      </div>
+    </div>
+  `;
+
+  const retryBtn = document.getElementById('retryPaymentBtn');
+  retryBtn.addEventListener('click', async () => {
+    retryBtn.disabled = true;
+    retryBtn.textContent = 'Redirecting...';
+    try {
+      await redirectToPaymentProvider(order.paymentProvider, order._id);
+    } catch (err) {
+      showToast(err.message || 'Could not restart payment.', 'error');
+      retryBtn.disabled = false;
+      retryBtn.textContent = 'Try Payment Again';
+    }
+  });
 }

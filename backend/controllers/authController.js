@@ -1,6 +1,7 @@
 const asyncHandler = require('../utils/asyncHandler');
 const generateToken = require('../utils/generateToken');
 const User = require('../models/User');
+const { sendWelcomeEmail } = require('../utils/mailer');
 
 function toAuthResponse(user) {
   return {
@@ -10,6 +11,21 @@ function toAuthResponse(user) {
     isAdmin: user.isAdmin,
     token: generateToken(user._id),
   };
+}
+
+// The ONLY path to isAdmin: true. No registration or profile-update field
+// can ever set it directly — a user is promoted solely by owning the exact
+// mailbox the developer configured in ADMIN_EMAIL (like designating the
+// store owner/first admin account in Shopify or WordPress). Leave
+// ADMIN_EMAIL unset in production once the real admin account exists, so a
+// later email change elsewhere can't accidentally mint a new admin.
+async function promoteConfiguredAdmin(user) {
+  const adminEmail = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
+  if (adminEmail && !user.isAdmin && user.email === adminEmail) {
+    user.isAdmin = true;
+    await user.save();
+  }
+  return user;
 }
 
 // POST /api/auth/register
@@ -31,7 +47,13 @@ const registerUser = asyncHandler(async (req, res) => {
     throw new Error('An account with that email already exists');
   }
 
-  const user = await User.create({ name, email, password });
+  let user = await User.create({ name, email, password });
+  user = await promoteConfiguredAdmin(user);
+
+  // Fire-and-forget — sendWelcomeEmail swallows its own errors, so a slow or
+  // misconfigured mail server never delays or breaks registration.
+  sendWelcomeEmail(user);
+
   res.status(201).json(toAuthResponse(user));
 });
 
@@ -44,12 +66,13 @@ const loginUser = asyncHandler(async (req, res) => {
     throw new Error('Email and password are required');
   }
 
-  const user = await User.findOne({ email: email.toLowerCase() });
+  let user = await User.findOne({ email: email.toLowerCase() });
   if (!user || !(await user.matchPassword(password))) {
     res.status(401);
     throw new Error('Invalid email or password');
   }
 
+  user = await promoteConfiguredAdmin(user);
   res.json(toAuthResponse(user));
 });
 

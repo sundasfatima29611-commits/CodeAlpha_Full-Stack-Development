@@ -31,6 +31,17 @@ const orderSchema = new mongoose.Schema(
     orderItems: { type: [orderItemSchema], required: true, validate: (v) => v.length > 0 },
     shippingAddress: { type: shippingAddressSchema, required: true },
     paymentMethod: { type: String, required: true, default: 'Cash on Delivery' },
+    paymentProvider: {
+      type: String,
+      enum: ['stripe', 'jazzcash', 'easypaisa', 'cod'],
+      default: 'cod',
+    },
+    paymentResult: {
+      id: { type: String },
+      status: { type: String },
+      updateTime: { type: String },
+      raw: { type: mongoose.Schema.Types.Mixed },
+    },
     itemsPrice: { type: Number, required: true, default: 0 },
     shippingPrice: { type: Number, required: true, default: 0 },
     totalPrice: { type: Number, required: true, default: 0 },

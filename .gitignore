@@ -6,6 +6,7 @@ backend/node_modules/
 backend/.env
 backend/.mongodb/
 backend/.mongodb-data/
+backend/.mongo-local/
 backend/uploads/products/*
 !backend/uploads/products/.gitkeep
 

@@ -50,6 +50,12 @@ function renderOrderCard(order) {
     .map((item) => `<li>${escapeHtml(item.name)} &times; ${item.quantity} — $${(item.price * item.quantity).toFixed(2)}</li>`)
     .join('');
 
+  const paymentLabel = order.isPaid
+    ? `Paid via ${escapeHtml(order.paymentMethod)}`
+    : order.paymentProvider && order.paymentProvider !== 'cod'
+    ? `Awaiting payment via ${escapeHtml(order.paymentMethod)}`
+    : escapeHtml(order.paymentMethod);
+
   return `
     <div class="order-card">
       <div class="order-card-header">
@@ -57,7 +63,10 @@ function renderOrderCard(order) {
           <p class="order-card-id">Order #${order._id.slice(-8).toUpperCase()}</p>
           <p class="order-card-date">${date}</p>
         </div>
-        <span class="order-status order-status--${order.status}">${order.status}</span>
+        <div class="order-card-badges">
+          <span class="order-status order-status--${order.status}">${order.status}</span>
+          <span class="order-payment-badge${order.isPaid ? ' is-paid' : ''}">${paymentLabel}</span>
+        </div>
       </div>
       <ul class="order-card-items">${itemLines}</ul>
       <div class="order-card-footer">

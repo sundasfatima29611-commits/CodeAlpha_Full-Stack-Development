@@ -1,23 +1,32 @@
 # Trendora — Full-Stack E-Commerce Platform
 
-A complete e-commerce web application built as part of the **CodeAlpha Full Stack
-Development Internship** (Task 1: Simple E-commerce Store). Vanilla HTML/CSS/JS
-frontend, real Express + MongoDB backend — no framework, no mock data.
+A complete e-commerce platform built as part of the **CodeAlpha Full Stack
+Development Internship** (Task 1: Simple E-commerce Store), then extended into
+a SaaS-grade store. Vanilla HTML/CSS/JS frontend (no framework, no build
+step), real Express + MongoDB backend — no mock data.
 
 ## Features
 
-- 🛍️ **Product catalog** — browsable by category (Women, Men, Accessories,
-  Footwear), with a real product detail page for every item
-- 🛒 **Shopping cart** — server-side, persisted per user (add / update quantity /
-  remove), with "Add to Cart" and "Buy Now" on every product card
-- 💳 **Order processing** — full checkout flow (shipping address, order summary,
-  live shipping calculation) that creates a real order and clears the cart
-- 🔐 **User registration & login** — JWT-based authentication, bcrypt-hashed
-  passwords
-- 👤 **Account management** — profile editing, saved addresses, order history
-- 🗄️ **Database** — MongoDB (Mongoose) storing products, users, carts, and orders
-- 🎨 **Themeable UI** — a live color-swatch theme switcher that persists across
-  the whole site
+- 🛍️ **Product catalog** — browsable by category, with search (keyword),
+  price-range and rating filters, and sort (featured/price/newest/rating)
+- ❤️ **Wishlist** — save/remove products, dedicated page, live nav badge
+- ⭐ **Reviews & ratings** — one review per user per product; average rating
+  recalculates automatically
+- 🛒 **Shopping cart** — server-side, persisted per user
+- 💳 **Checkout & payments** — Stripe, JazzCash, and Easypaisa (hosted
+  redirect, sandbox/test mode) alongside Cash on Delivery; shipping address,
+  order summary, live shipping calculation
+- 📦 **Order history** — status and payment state per order
+- 📊 **Admin dashboard** — revenue, order/status breakdown, low-stock alerts,
+  a 30-day revenue trend, and per-order status control
+- 🔐 **Auth** — JWT sessions, bcrypt-hashed passwords; the *only* account that
+  can ever become admin is the one matching `ADMIN_EMAIL` in `.env` — no
+  signup field or API parameter grants `isAdmin`
+- 📧 **Transactional email** — welcome email on signup, order-confirmation
+  email on checkout (both optional — skipped cleanly if SMTP isn't configured)
+- 👤 **Account management** — profile editing, saved addresses
+- 🎨 **Responsive, themeable UI** — mobile nav collapses at 1040px; a live
+  color-swatch theme switcher persists across the site
 
 ## Tech Stack
 
@@ -27,44 +36,53 @@ frontend, real Express + MongoDB backend — no framework, no mock data.
 | Backend | Node.js, Express.js |
 | Database | MongoDB with Mongoose |
 | Auth | JSON Web Tokens (JWT), bcrypt |
+| Payments | Stripe, JazzCash, Easypaisa (all sandbox/test mode) |
+| Email | Nodemailer (SMTP) |
 | Security | Helmet, express-rate-limit, CORS |
 
 ## Project Structure
 
 ```
 trendora/
-├── frontend/            static site — served by any static host
-│   ├── *.html            one page per route (index, products, product, cart, checkout, ...)
-│   ├── css/               one stylesheet per page + shared css/style.css
+├── frontend/              static site — served by any static host
+│   ├── *.html              one page per route (index, products, product,
+│   │                       cart, checkout, orders, wishlist, admin, ...)
+│   ├── css/                 one stylesheet per page + shared css/style.css
 │   └── js/
-│       ├── apiClient.js   fetch wrapper + auth token storage
-│       ├── api.js          typed accessors over every backend endpoint
-│       └── ...              per-page logic (app.js, cart.js, checkout.js, ...)
-└── backend/              Express REST API
-    ├── models/            User, Product, Cart, Order (Mongoose schemas)
-    ├── controllers/       request handlers
-    ├── routes/            /api/auth, /api/users, /api/products, /api/cart, /api/orders
-    ├── middleware/        JWT auth, error handling, file upload
-    └── utils/              seedProducts.js — loads the real catalog into MongoDB
+│       ├── apiClient.js     fetch wrapper + auth token storage
+│       ├── api.js            typed accessors over every backend endpoint
+│       └── ...                per-page logic (app.js, products.js, checkout.js, admin.js, ...)
+└── backend/                Express REST API
+    ├── models/              User, Product, Cart, Order, Wishlist (Mongoose schemas)
+    ├── controllers/          request handlers (products, cart, orders, wishlist, admin, payments, auth, users)
+    ├── routes/               /api/{auth,users,products,cart,orders,wishlist,admin,payments}
+    ├── middleware/           JWT auth, error handling, file upload
+    └── utils/                seedProducts.js, mailer.js, paymentHash.js (JazzCash/Easypaisa signing)
 ```
 
 ## API Endpoints
 
 | Method | Endpoint | Description | Auth |
 |---|---|---|---|
-| POST | `/api/auth/register` | Create an account | — |
+| POST | `/api/auth/register` | Create an account (auto-promoted to admin if it matches `ADMIN_EMAIL`) | — |
 | POST | `/api/auth/login` | Log in, get a JWT | — |
-| GET | `/api/products` | List products (`?category=`, `?featured=`, `?keyword=`) | — |
+| GET | `/api/products` | List products (`?category=&keyword=&minPrice=&maxPrice=&minRating=&sort=`) | — |
 | GET | `/api/products/:slug` | Product detail | — |
+| POST | `/api/products/:slug/reviews` | Submit a review (once per user) | ✅ |
+| POST/PUT/DELETE | `/api/products` *(admin)* | Product CRUD | ✅ admin |
 | GET | `/api/users/profile` | Current user's profile | ✅ |
 | PUT | `/api/users/profile` | Update profile | ✅ |
-| GET/POST | `/api/users/addresses` | Saved addresses | ✅ |
-| GET | `/api/cart` | Current user's cart | ✅ |
-| POST | `/api/cart` | Add an item | ✅ |
-| PUT/DELETE | `/api/cart/:slug` | Update or remove an item | ✅ |
+| GET/POST/DELETE | `/api/users/addresses` | Saved addresses | ✅ |
+| GET/POST/PUT/DELETE | `/api/cart` | Cart CRUD | ✅ |
+| GET/POST/DELETE | `/api/wishlist` | Wishlist CRUD | ✅ |
 | POST | `/api/orders` | Create an order from the cart | ✅ |
 | GET | `/api/orders/myorders` | Order history | ✅ |
 | GET | `/api/orders/:id` | Single order | ✅ |
+| POST | `/api/payments/{stripe,jazzcash,easypaisa}/create-session` | Start a hosted payment | ✅ |
+| POST | `/api/payments/{jazzcash,easypaisa}/callback`, `/stripe/webhook` | Provider payment confirmation | — (signature-verified) |
+| GET | `/api/admin/stats` | Revenue, order/status breakdown, low stock | ✅ admin |
+| GET | `/api/admin/orders` | All orders, paginated | ✅ admin |
+| PUT | `/api/admin/orders/:id/status` | Update an order's status | ✅ admin |
 
 ## Running Locally
 
@@ -74,13 +92,29 @@ trendora/
 cd backend
 npm install
 cp .env.example .env      # fill in MONGO_URI and JWT_SECRET
-npm run seed                # loads the product catalog into MongoDB
-npm start                    # → http://localhost:5001
+npm run seed               # loads the product catalog into MongoDB
+npm start                   # → http://localhost:5001
 ```
 
 Needs a running MongoDB — either local `mongod`, or a
-[MongoDB Atlas](https://www.mongodb.com/cloud/atlas/register) connection string
-in `MONGO_URI`.
+[MongoDB Atlas](https://www.mongodb.com/cloud/atlas/register) connection
+string in `MONGO_URI`.
+
+**Becoming the admin:** set `ADMIN_EMAIL` in `.env` to your own email, then
+register (or log in) with that exact address — that account is auto-promoted,
+everyone else stays a regular shopper no matter what they submit. Same idea
+as designating the store owner in Shopify or the first user in WordPress.
+
+**Payments:** Stripe/JazzCash/Easypaisa each need their own sandbox
+credentials in `.env` (see the comments in `.env.example` for where to get
+free test keys); leave a provider's block blank to disable it — Cash on
+Delivery always works regardless.
+
+**Transactional email:** set `SMTP_HOST`/`SMTP_USER`/`SMTP_PASS` in `.env` to
+enable the welcome and order-confirmation emails. For Gmail: enable 2-Step
+Verification, generate an **App Password**, and use
+`SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=587`. Leave blank to skip emails
+entirely — nothing else breaks.
 
 ### 2. Frontend
 

@@ -1,9 +1,9 @@
 const asyncHandler = require('../utils/asyncHandler');
 const Product = require('../models/Product');
 
-// GET /api/products?category=women&keyword=hoodie&featured=true&page=1&limit=24
+// GET /api/products?category=women&keyword=hoodie&featured=true&minPrice=20&maxPrice=200&minRating=4&sort=price-asc&page=1&limit=24
 const getProducts = asyncHandler(async (req, res) => {
-  const { category, keyword, featured } = req.query;
+  const { category, keyword, featured, minPrice, maxPrice, minRating, sort } = req.query;
   const page = Math.max(1, parseInt(req.query.page, 10) || 1);
   const limit = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 48));
 
@@ -12,9 +12,32 @@ const getProducts = asyncHandler(async (req, res) => {
   if (featured === 'true') filter.featured = true;
   if (keyword) filter.$text = { $search: keyword };
 
+  const minPriceNum = Number(minPrice);
+  const maxPriceNum = Number(maxPrice);
+  if (minPrice !== undefined && minPrice !== '' && Number.isFinite(minPriceNum)) {
+    filter.price = { ...filter.price, $gte: minPriceNum };
+  }
+  if (maxPrice !== undefined && maxPrice !== '' && Number.isFinite(maxPriceNum)) {
+    filter.price = { ...filter.price, $lte: maxPriceNum };
+  }
+
+  const minRatingNum = Number(minRating);
+  if (minRating !== undefined && minRating !== '' && Number.isFinite(minRatingNum)) {
+    filter.rating = { $gte: minRatingNum };
+  }
+
+  const sortMap = {
+    'price-asc': { price: 1 },
+    'price-desc': { price: -1 },
+    newest: { createdAt: -1 },
+    rating: { rating: -1 },
+    featured: { featured: -1, createdAt: -1 },
+  };
+  const sortOrder = sortMap[sort] || { createdAt: -1 };
+
   const [products, total] = await Promise.all([
     Product.find(filter)
-      .sort({ createdAt: -1 })
+      .sort(sortOrder)
       .skip((page - 1) * limit)
       .limit(limit),
     Product.countDocuments(filter),

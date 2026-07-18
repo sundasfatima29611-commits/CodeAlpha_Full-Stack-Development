@@ -1,6 +1,7 @@
 const asyncHandler = require('../utils/asyncHandler');
 const Cart = require('../models/Cart');
 const Order = require('../models/Order');
+const { sendOrderConfirmationEmail } = require('../utils/mailer');
 
 const FREE_SHIPPING_THRESHOLD = 100;
 const FLAT_SHIPPING = 8;
@@ -49,6 +50,10 @@ const createOrder = asyncHandler(async (req, res) => {
 
   cart.items = [];
   await cart.save();
+
+  // Fire-and-forget — sendOrderConfirmationEmail swallows its own errors, so
+  // a slow or misconfigured mail server never delays or breaks checkout.
+  sendOrderConfirmationEmail(req.user, order);
 
   res.status(201).json(order);
 });

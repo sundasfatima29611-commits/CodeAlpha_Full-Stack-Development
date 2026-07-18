@@ -23,3 +23,9 @@
 .form button[type='submit'] {
   width: 100%;
 }
+
+@media (max-width: 480px) {
+  .auth-page {
+    padding: 110px 1.25rem 3rem;
+  }
+}

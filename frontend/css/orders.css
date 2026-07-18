@@ -27,6 +27,25 @@
   justify-content: space-between;
   align-items: flex-start;
   margin-bottom: 1rem;
+  gap: 0.75rem;
+}
+
+.order-card-badges {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.4rem;
+}
+
+.order-payment-badge {
+  font-size: 0.72rem;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.order-payment-badge.is-paid {
+  color: #216a2f;
+  font-weight: 600;
 }
 
 .order-card-id {
@@ -81,4 +100,20 @@
 
 .order-card-total {
   color: var(--color-accent);
+}
+
+@media (max-width: 480px) {
+  .orders-page {
+    padding: 110px 1.25rem 3rem;
+  }
+
+  .order-card-header {
+    flex-direction: column;
+  }
+
+  .order-card-badges {
+    align-items: flex-start;
+    flex-direction: row;
+    gap: 0.6rem;
+  }
 }

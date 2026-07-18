@@ -32,11 +32,16 @@
         <a href="about.html">About</a>
         <a href="products.html" class="active">Shop</a>
         <a href="orders.html">Orders</a>
+        <a href="wishlist.html">Wishlist</a>
+        <a href="admin.html" id="adminNavLink" style="display:none">Admin</a>
         <a href="cart.html">Cart</a>
         <a href="login.html" id="authNavLink">Login</a>
       </nav>
 
       <div class="navbar-icons">
+        <a href="wishlist.html" class="icon-link" aria-label="Wishlist">
+          ♥ <span class="cart-count" id="wishlistCount">0</span>
+        </a>
         <a href="cart.html" class="icon-link" aria-label="Cart">
           🛍️ <span class="cart-count" id="cartCount">0</span>
         </a>
@@ -49,6 +54,9 @@
   <section class="products-header">
     <div class="products-eyebrow"><span class="products-eyebrow-line"></span>Full Collection</div>
     <h1 class="products-title">Shop All</h1>
+    <div class="products-search">
+      <input type="search" id="searchInput" placeholder="Search products..." aria-label="Search products" />
+    </div>
     <div class="filter-chips" id="filterChips">
       <span class="chip-highlight" id="chipHighlight" aria-hidden="true"></span>
       <button type="button" class="chip active" data-category="all">All</button>
@@ -56,6 +64,27 @@
       <button type="button" class="chip" data-category="men">Men</button>
       <button type="button" class="chip" data-category="accessories">Accessories</button>
       <button type="button" class="chip" data-category="footwear">Footwear</button>
+    </div>
+    <div class="products-filters">
+      <label class="filter-field">
+        Min price
+        <input type="number" id="minPriceInput" min="0" placeholder="$0" />
+      </label>
+      <label class="filter-field">
+        Max price
+        <input type="number" id="maxPriceInput" min="0" placeholder="Any" />
+      </label>
+      <label class="filter-field">
+        Min rating
+        <select id="minRatingSelect">
+          <option value="">Any rating</option>
+          <option value="4">4★ &amp; up</option>
+          <option value="3">3★ &amp; up</option>
+          <option value="2">2★ &amp; up</option>
+          <option value="1">1★ &amp; up</option>
+        </select>
+      </label>
+      <button type="button" id="clearFiltersBtn" class="btn btn-outline filter-clear-btn">Clear filters</button>
     </div>
   </section>
 
@@ -70,6 +99,7 @@
           <option value="price-asc">Price: Low to High</option>
           <option value="price-desc">Price: High to Low</option>
           <option value="newest">Newest</option>
+          <option value="rating">Top Rated</option>
         </select>
       </div>
     </div>

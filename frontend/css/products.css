@@ -38,12 +38,83 @@
   margin-bottom: 1.5rem;
 }
 
+.products-search {
+  max-width: 420px;
+  margin: 0 auto 1.1rem;
+}
+
+.products-search input {
+  width: 100%;
+  padding: 0.7rem 1.1rem;
+  border-radius: 999px;
+  border: 2px solid var(--color-border);
+  font-family: var(--font-main);
+  font-size: 0.9rem;
+  color: var(--color-text);
+  background: var(--color-bg-soft);
+  transition: border-color var(--transition);
+}
+
+.products-search input:focus-visible,
+.products-search input:hover {
+  border-color: var(--color-accent);
+  outline: none;
+}
+
 .filter-chips {
   position: relative;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 0.5rem;
+}
+
+.products-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1.2rem;
+}
+
+.filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.filter-field input,
+.filter-field select {
+  font-family: var(--font-main);
+  font-size: 0.85rem;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: normal;
+  color: var(--color-text);
+  padding: 0.5rem 0.8rem;
+  border-radius: 8px;
+  border: 2px solid var(--color-border);
+  background: var(--color-bg-soft);
+  width: 8rem;
+}
+
+.filter-field input:focus-visible,
+.filter-field select:focus-visible,
+.filter-field input:hover,
+.filter-field select:hover {
+  border-color: var(--color-accent);
+  outline: none;
+}
+
+.filter-clear-btn {
+  padding: 0.5rem 1.1rem;
+  font-size: 0.8rem;
 }
 
 /* Slides beneath whichever chip is active (positioned/sized via JS in
@@ -185,4 +256,28 @@
 
 @keyframes skeletonSweep {
   100% { transform: translateX(100%); }
+}
+
+@media (max-width: 700px) {
+  .products-header {
+    padding: 110px 1.25rem 1.25rem;
+  }
+
+  .products-filters {
+    justify-content: flex-start;
+  }
+
+  .filter-field {
+    flex: 1 1 40%;
+  }
+
+  .filter-field input,
+  .filter-field select {
+    width: 100%;
+  }
+
+  .products-toolbar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }

@@ -8,8 +8,34 @@ document.addEventListener('DOMContentLoaded', async () => {
   await renderFeaturedProducts();
   initScrollReveal();
   updateCartBadge();
+  updateWishlistBadge();
   initNewsletterForm();
 });
+
+// ---------- Toast notifications ----------
+// Shared lightweight toast used across pages for cart/wishlist/review actions
+// instead of alert(). Injects its own container/styles once, on first use.
+function showToast(message, type = 'success') {
+  let container = document.getElementById('toastContainer');
+  if (!container) {
+    container = document.createElement('div');
+    container.id = 'toastContainer';
+    container.className = 'toast-container';
+    document.body.appendChild(container);
+  }
+
+  const toast = document.createElement('div');
+  toast.className = `toast toast--${type}`;
+  toast.textContent = message;
+  container.appendChild(toast);
+
+  requestAnimationFrame(() => toast.classList.add('toast--visible'));
+
+  setTimeout(() => {
+    toast.classList.remove('toast--visible');
+    setTimeout(() => toast.remove(), 300);
+  }, 2600);
+}
 
 // Mobile nav menu toggle
 function initNavToggle() {
@@ -152,19 +178,26 @@ function initHeroSwatches() {
 // buttons inside an <a> is invalid HTML and complicates click handling.
 // product.slug is the real backend identifier (product.html?id=<slug> — the
 // query param is still named "id" since that link shape predates the backend).
-function createProductCardElement(product, index) {
+function createProductCardElement(product, index, wishlistSlugs = new Set()) {
   const card = document.createElement('div');
   card.className = 'product-card';
   card.style.setProperty('--i', index);
+  const inWishlist = wishlistSlugs.has(product.slug);
+  const ratingHtml =
+    product.numReviews > 0
+      ? `<p class="product-card-rating">${renderStars(product.rating)} <span>(${product.numReviews})</span></p>`
+      : '';
   card.innerHTML = `
     <a href="product.html?id=${encodeURIComponent(product.slug)}" class="product-card-link">
       <div class="product-card-image">
         ${product.featured ? '<span class="product-card-badge">Featured</span>' : ''}
+        <button type="button" class="wishlist-toggle${inWishlist ? ' active' : ''}" data-action="toggle-wishlist" data-slug="${escapeHtml(product.slug)}" aria-label="Toggle wishlist" aria-pressed="${inWishlist}">♥</button>
         <img src="${productImageUrl(product)}" alt="${escapeHtml(product.name)}" loading="lazy" />
       </div>
       <div class="product-card-info">
         <p class="product-card-name">${escapeHtml(product.name)}</p>
         <p class="product-card-price">$${product.price.toFixed(2)}</p>
+        ${ratingHtml}
       </div>
     </a>
     <div class="product-card-actions">
@@ -175,6 +208,25 @@ function createProductCardElement(product, index) {
   return card;
 }
 
+// Renders a 5-star rating as HTML (★ for filled, ☆ for empty), rounded to
+// the nearest whole star — used on product cards and the product detail page.
+function renderStars(rating) {
+  const rounded = Math.round(rating || 0);
+  return '★'.repeat(rounded) + '☆'.repeat(5 - rounded);
+}
+
+// Fetches the current user's wishlist slugs once, for marking product cards
+// as saved at render time. Returns an empty set for logged-out users or on error.
+async function getWishlistSlugSet() {
+  if (!isLoggedIn()) return new Set();
+  try {
+    const wishlist = await getWishlist();
+    return new Set(wishlist.products.map((p) => p.slug));
+  } catch (e) {
+    return new Set();
+  }
+}
+
 // Event delegation for Add to Cart / Buy Now — one listener per grid handles
 // every card in it, including cards added/replaced after the fact (filtering,
 // re-renders), rather than rewiring per-card listeners each time.
@@ -183,6 +235,13 @@ function wireProductCardActions(grid) {
   grid.dataset.actionsWired = 'true';
 
   grid.addEventListener('click', async (e) => {
+    const wishlistBtn = e.target.closest('.wishlist-toggle');
+    if (wishlistBtn) {
+      e.preventDefault();
+      await handleWishlistToggle(wishlistBtn);
+      return;
+    }
+
     const btn = e.target.closest('.product-card-btn');
     if (!btn) return;
 
@@ -209,6 +268,7 @@ function wireProductCardActions(grid) {
       }
 
       btn.textContent = 'Added ✓';
+      showToast(`${originalText === 'Add to Cart' ? 'Added to cart' : 'Added'}`, 'success');
       setTimeout(() => {
         btn.textContent = originalText;
         btn.disabled = false;
@@ -223,16 +283,53 @@ function wireProductCardActions(grid) {
   });
 }
 
+// Shared handler for the heart-shaped wishlist toggle button, used by every
+// product-card grid (home, shop, product detail, wishlist page itself).
+async function handleWishlistToggle(btn) {
+  const slug = btn.dataset.slug;
+  const currentPage = window.location.pathname.split('/').pop() || 'index.html';
+
+  if (!isLoggedIn()) {
+    window.location.href = `login.html?redirect=${encodeURIComponent(currentPage)}`;
+    return;
+  }
+
+  const wasActive = btn.classList.contains('active');
+  btn.disabled = true;
+
+  try {
+    if (wasActive) {
+      await removeFromWishlist(slug);
+      btn.classList.remove('active');
+      btn.setAttribute('aria-pressed', 'false');
+      showToast('Removed from wishlist', 'success');
+      if (btn.closest('#wishlistGrid')) {
+        btn.closest('.product-card').remove();
+      }
+    } else {
+      await addToWishlist(slug);
+      btn.classList.add('active');
+      btn.setAttribute('aria-pressed', 'true');
+      showToast('Added to wishlist', 'success');
+    }
+    updateWishlistBadge();
+  } catch (err) {
+    showToast(err.message || 'Something went wrong', 'error');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
 // Render the homepage "Trending Now" grid from the featured subset
 async function renderFeaturedProducts() {
   const grid = document.getElementById('featuredProductGrid');
   if (!grid) return;
 
   try {
-    const products = await getFeaturedProducts();
+    const [products, wishlistSlugs] = await Promise.all([getFeaturedProducts(), getWishlistSlugSet()]);
     grid.innerHTML = '';
     products.forEach((product, index) => {
-      grid.appendChild(createProductCardElement(product, index));
+      grid.appendChild(createProductCardElement(product, index, wishlistSlugs));
     });
     wireProductCardActions(grid);
   } catch (e) {
@@ -255,6 +352,11 @@ function initNavAuthState() {
   const user = getStoredUser();
   link.textContent = user && user.name ? user.name.split(' ')[0] : 'Account';
   link.href = 'profile.html';
+
+  const adminLink = document.getElementById('adminNavLink');
+  if (adminLink && user && user.isAdmin) {
+    adminLink.style.display = '';
+  }
 
   const logout = document.createElement('a');
   logout.href = '#';
@@ -282,6 +384,23 @@ async function updateCartBadge() {
     const cart = await getCart();
     const count = cart.items.reduce((sum, item) => sum + item.quantity, 0);
     badge.textContent = String(count);
+  } catch (e) {
+    badge.textContent = '0';
+  }
+}
+
+// Reflects the current user's wishlist size on the navbar heart icon.
+async function updateWishlistBadge() {
+  const badge = document.getElementById('wishlistCount');
+  if (!badge) return;
+  if (!isLoggedIn()) {
+    badge.textContent = '0';
+    return;
+  }
+
+  try {
+    const wishlist = await getWishlist();
+    badge.textContent = String(wishlist.products.length);
   } catch (e) {
     badge.textContent = '0';
   }
